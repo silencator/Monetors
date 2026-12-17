@@ -56,3 +56,24 @@ On screen with the jacket: "EXAMPLE: $200, SPLIT IN 4".
   so the script names none.
 - **"Land together in January":** pay-in-4 is typically 4 payments over 6 weeks, so holiday purchases fall due in
   December and January.
+
+---
+
+# Version 2: in the reference "story" voice (same facts)
+
+Pay in 4 doesn't trap careless people. It traps careful ones.
+You'd expect the opposite. Careful people avoid interest, read the fine print, and never miss a bill.
+And exactly that is the problem.
+When a careful person sees 0% interest, it feels like they've beaten the system.
+No extra cost. Nothing to feel guilty about.
+So a $200 jacket stops feeling like $200. It feels like $50, and $50 feels responsible.
+Paying normally hurts a little. Economists call it the pain of paying.
+Split the price in four, and the pain splits too.
+A Harvard study found that people with Pay in 4 don't just spend later. They spend more.
+And because every plan feels small, they stack. Almost two in three users had several running at once.
+This season, Americans are expected to put a record $21.3 billion on it.
+And all those quiet quarters come due together, in January.
+Being careful with interest isn't the same as being careful with money.
+So tonight, add up everything you owe in January. That's what December really cost.
+
+(Opening line is an argument, explained by the lines after it, not a statistic.)

@@ -63,7 +63,8 @@ two compounding jars, inflation cart and receipt) and their `index.html`.
 2. **Story, not list.** No listicles. Beats: **hook → curiosity (remove easy explanations) → question → re-hook
    ("It's not X. Not Y. It's one thing.") → reveal → proof (simple numbers) → unexpected twist → quotable payoff → ending.**
 3. **A new reveal every 3–5 s.** Cut any line that adds nothing new.
-4. **Short lines:** about 10 words or fewer, one idea each.
+4. **Spoken rhythm, not chopped lines:** mostly short sentences (about 10 words), mixed with a few longer, flowing
+   story sentences, like someone explaining over coffee. One idea per sentence.
 5. **Specific numbers**, never vague ("$881 a year", not "a lot").
 6. **Talk to "you".**
 7. **The "but" turn** about 70% of the way in.
@@ -74,6 +75,22 @@ two compounding jars, inflation cart and receipt) and their `index.html`.
 11. **Honest, not advice:** no invented statistics. Check every real figure (inflation, tax rates, interest, prices)
     and tell the person the sources. Frame examples as examples ("say you put in $200 a month at 7%…"),
     show the assumption on screen when it matters, and never tell people to buy a specific stock, coin or product.
+
+## Voice (learned from the reference script the person sent, `reference/youngest-sibling.md`)
+
+That script ("Youngest sibling usually ends up making the most money") got strong attention. Keep what made it work,
+drop what made it cringe or untrue:
+- **Hook = an identity plus a counter-intuitive claim:** the viewer instantly checks whether it's about them ("careful
+  people", "the oldest child", "people who never miss a bill"). It makes people comment.
+- **"Most people would expect X. And exactly that is the problem."** Set up the obvious answer, then flip it.
+- **Explain the mechanism inside people's heads:** why someone behaves like this, step by step, as a story. This is the
+  "learn something" part; it matters more than a pile of numbers. Use 2–3 numbers, only where each one proves a step.
+- **Flip a strength into a trap, or a weakness into an advantage.** That's what makes people feel seen and motivated.
+- **End by zooming out:** one calm, universal line that holds beyond money.
+- **But it must be true.** The reference's claim is not supported by research (Black, Devereux & Salvanes find
+  earlier-born children earn slightly more on average). Never state a claim about a group unless research backs it;
+  an argument ("it traps careful people") must be clearly reasoned, not dressed up as a statistic.
+- **Mix:** mostly "learn something real", sometimes "motivate". Avoid guru tone and over-dramatic wording.
 
 ## House style (identical to the approved car channel CarsHp; change it only if the person asks)
 
