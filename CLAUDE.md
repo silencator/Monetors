@@ -1,5 +1,7 @@
 # Finance Shorts: faceless money explainers
 
+**Channel name: B Revenue** (YouTube). The name is a pun on the bee mascot (see "The bee" below).
+
 This repository makes vertical finance Shorts: watchable, enjoyable explainers about money
 (why your raise doesn't feel like one, where your paycheck really goes, how compounding works, the tricks
 stores, banks and subscriptions use on you). Each video takes one money moment and tells it as a story that
