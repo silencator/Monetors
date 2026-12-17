@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Bee profile options</title>
+<style>
+@font-face { font-family:"Playfair"; font-style:italic; font-weight:500; src:url("assets/fonts/playfair-display-latin-500-italic.woff2") format("woff2"); }
+:root{--ink:#221d19;--soft:#3a332d;--muted:#7a7068;--orange:#D9772B}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1520px;background:#F4F1EC;font-family:Inter,sans-serif;color:var(--ink);padding:56px 50px}
+h1{font-size:38px;font-weight:700;margin-bottom:6px}
+.sub{font-size:17px;font-weight:600;letter-spacing:.28em;color:var(--muted);margin-bottom:44px}
+.row{display:flex;gap:34px}.opt{width:322px}
+.n{font-size:17px;font-weight:700;letter-spacing:.32em;color:var(--orange);margin-bottom:12px}
+.name{font-size:24px;font-weight:700;margin-bottom:18px}
+.pic{width:322px;height:322px;border-radius:50%;overflow:hidden;box-shadow:0 14px 34px rgba(70,50,30,.18)}
+.small{display:flex;align-items:center;gap:22px;margin:22px 0 16px}
+.small .pic{box-shadow:0 3px 8px rgba(70,50,30,.18)}
+.dark{background:#0f0f0f;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.dark span{color:#f1f1f1;font-size:15px;font-weight:600}
+.desc{font-size:17px;line-height:1.45;color:var(--soft)} svg{display:block}
+</style></head><body>
+<h1>Mascot: 3 bees + the squirrel to compare</h1>
+<div class="sub">SHOWN AT 322 · 88 · 40 · 24 PX. THE SMALL ONES ARE WHAT MOST VIEWERS SEE.</div>
+<div class="row" id="row"></div>
+<script>
+const DEFS=(i)=>`<defs>
+ <radialGradient id="P${i}" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="#EEE9E2"/><stop offset=".55" stop-color="#E6DFD6"/><stop offset="1" stop-color="#CFC6BA"/></radialGradient>
+ <radialGradient id="C${i}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#EDBE7E"/><stop offset=".5" stop-color="#D59A55"/><stop offset="1" stop-color="#B97B3C"/></radialGradient>
+ <radialGradient id="B${i}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#EE9A55"/><stop offset=".6" stop-color="#D9772B"/><stop offset="1" stop-color="#B95F1C"/></radialGradient>
+ <radialGradient id="S${i}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(60,40,25,.30)"/><stop offset="1" stop-color="rgba(60,40,25,0)"/></radialGradient>
+ <filter id="sh${i}" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#46321e" flood-opacity=".2"/></filter>
+</defs><rect width="512" height="512" fill="url(#P${i})"/>`;
+let I=0;
+const coin=(x,y,r,lab=true)=>`<g filter="url(#sh${I})"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#C${I})"/><circle cx="${x}" cy="${y}" r="${r*.78}" fill="none" stroke="#B97B3C" stroke-opacity=".55" stroke-width="${r*.06}"/>${lab?`<text x="${x}" y="${y+r*.36}" text-anchor="middle" font-family="Inter" font-weight="800" font-size="${r}" fill="#5A3612">$</text>`:''}</g>`;
+// chunky faceless bee, facing left, centred at 0,0, ~240 wide at s=1
+const bee=(x,y,s,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+ <g filter="url(#sh${I})">
+  <ellipse cx="-6" cy="-66" rx="46" ry="62" transform="rotate(-28 -6 -66)" fill="#FBF8F4" fill-opacity=".9" stroke="#221d19" stroke-width="7"/>
+  <ellipse cx="44" cy="-58" rx="40" ry="54" transform="rotate(22 44 -58)" fill="#FBF8F4" fill-opacity=".9" stroke="#221d19" stroke-width="7"/>
+  <clipPath id="bc${I}${x}${y}"><ellipse cx="20" cy="10" rx="82" ry="62"/></clipPath>
+  <ellipse cx="20" cy="10" rx="82" ry="62" fill="url(#B${I})"/>
+  <g clip-path="url(#bc${I}${x}${y})" fill="#221d19"><rect x="0" y="-60" width="24" height="140"/><rect x="46" y="-60" width="24" height="140"/><rect x="90" y="-60" width="30" height="140"/></g>
+  <path d="M100 10 L128 2 L102 26 Z" fill="#221d19"/>
+  <circle cx="-74" cy="2" r="42" fill="#221d19"/>
+  <path d="M-92 -34 Q-104 -70 -84 -86" fill="none" stroke="#221d19" stroke-width="7" stroke-linecap="round"/>
+ </g></g>`;
+const hex=(cx,cy,r)=>{let p=[];for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-30);p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return p.join(' ');};
+const OPTS=[
+ {name:'Bee with a coin',desc:'The mascot alone: an ink-and-orange bee flying a coin home, like a drop of honey. Character and money in one picture. Holds up the best at small sizes: you still read “bee + coin” at 40 px.',
+  svg:()=>`<ellipse cx="256" cy="452" rx="120" ry="14" fill="url(#S${I})"/>
+   <g stroke="#7a7068" stroke-width="6" stroke-linecap="round" opacity=".55"><line x1="420" y1="196" x2="466" y2="186"/><line x1="424" y1="236" x2="478" y2="234"/></g>
+   ${bee(250,210,1.12,-8)}${coin(236,352,66)}
+   <path d="M226 262 L232 292" stroke="#221d19" stroke-width="8" stroke-linecap="round"/><path d="M272 262 L262 292" stroke="#221d19" stroke-width="8" stroke-linecap="round"/>`},
+ {name:'Bee on a honeycomb',desc:'The bee hovers over a honeycomb whose cells are filled with coins instead of honey. Explains the idea best (small deposits stacking up) and gives you hexagons as a second brand shape, but it is the busiest: the comb turns to texture below 40 px.',
+  svg:()=>{const r=46,w=r*Math.sqrt(3);let h='';const cells=[[0,0],[1,0],[-1,0],[.5,1],[-.5,1],[1.5,1],[-1.5,1]];
+   cells.forEach(([q,rr],k)=>{const cx=256+q*w,cy=330+rr*r*1.5;h+=`<polygon points="${hex(cx,cy,r-4)}" fill="#FBF8F4" stroke="#221d19" stroke-width="6" stroke-linejoin="round"/>`;if(k%2==0||k==1)h+=coin(cx,cy,25,false);});
+   return `<g filter="url(#sh${I})">${h}</g>${bee(262,206,.74,-6)}`;}},
+ {name:'The bee “M.”',desc:'Your option 1 kept intact, with the bee replacing the orange full stop. The most premium of the three and ties the mascot to the name. But at 24 px the bee becomes an orange dot, so the bee only “pays off” on bigger screens and in the videos.',
+  svg:()=>`<text x="214" y="356" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="300" fill="#221d19">M</text>${bee(420,300,.4,-10)}`},
+ {name:'Squirrel (to compare)',desc:'The squirrel holding a coin like a nut. Clearest silhouette (the tail) and a clean “saving” meaning, but only one colour: it lacks the bee’s built-in ink-and-orange stripes and the honeycomb extras.',
+  svg:()=>`<ellipse cx="256" cy="452" rx="130" ry="14" fill="url(#S${I})"/><g fill="#3a332d" filter="url(#sh${I})">
+   <path d="M292 446 C 380 446, 430 400, 420 320 C 412 250, 360 230, 372 170 C 382 118, 440 110, 452 150 C 470 90, 410 50, 360 76 C 296 110, 300 190, 318 250 C 334 300, 318 350, 292 380 Z"/>
+   <ellipse cx="250" cy="370" rx="78" ry="82"/>
+   <ellipse cx="206" cy="262" rx="56" ry="48"/><path d="M150 272 Q140 284 156 292 L176 280 Z"/><path d="M214 222 L236 178 L250 228 Z"/>
+   <ellipse cx="270" cy="448" rx="40" ry="12"/><ellipse cx="190" cy="448" rx="36" ry="12"/></g>
+   ${coin(196,350,42)}<path d="M236 322 Q214 312 204 330" stroke="#3a332d" stroke-width="18" fill="none" stroke-linecap="round"/>`},
+];
+const row=document.getElementById('row');
+OPTS.forEach((o,i)=>{I=i;const s=`<svg viewBox="0 0 512 512" width="100%" height="100%">${DEFS(i)}${o.svg()}</svg>`;
+ const d=document.createElement('div');d.className='opt';
+ d.innerHTML=`<div class="n">BEE ${i<3?String.fromCharCode(65+i):'VS.'}${i<3?'.':''}</div><div class="name">${o.name}</div><div class="pic">${s}</div>
+ <div class="small"><div class="pic" style="width:88px;height:88px">${s}</div><div class="pic" style="width:40px;height:40px">${s}</div><div class="pic" style="width:24px;height:24px">${s}</div>
+ <div class="dark"><div class="pic" style="width:32px;height:32px;box-shadow:none">${s}</div><span>Shorts</span></div></div><div class="desc">${o.desc}</div>`;
+ row.appendChild(d);});
+const q=new URLSearchParams(location.search).get('only');
+if(q!==null){document.body.innerHTML=`<div style="width:800px;height:800px">${row.children[+q].querySelector('.pic').innerHTML}</div>`;document.body.style.cssText='width:800px;padding:0;margin:0';}
+</script></body></html>
