@@ -1,10 +1,10 @@
-# Finance Shorts: faceless money explainers
+# Brevenue: faceless money explainers (TikTok + YouTube)
 
 **Channel name: Brevenue** (YouTube, handle @Brevenue; said "B Revenue"). The name is a pun on the bee mascot (see "The bee" below).
 Profile picture: the **striped B** (an orange Inter ExtraBold "B" with two ink stripes and two small wings), in
 `branding/final/` (source: `branding/profile-options/pfp_b.html`, option 3).
 
-This repository makes vertical finance Shorts: watchable, enjoyable explainers about money
+This repository makes finance explainers in two formats (see "The two formats"): watchable, enjoyable explainers about money
 (why your raise doesn't feel like one, where your paycheck really goes, how compounding works, the tricks
 stores, banks and subscriptions use on you). Each video takes one money moment and tells it as a story that
 ends on a twist. Read this file before starting any new video, and follow it without asking the person to
@@ -16,9 +16,32 @@ finished videos, including the Volvo video). Only the subject, props and scenes 
 `style-samples/` holds 4 approved-direction sample frames (paycheck torn apart, subscription phone,
 two compounding jars, inflation cart and receipt) and their `index.html`.
 
+## The two formats (the person's goal)
+
+- **TikTok: about 1 minute, vertical.** Same house style and pipeline as below.
+- **YouTube: about 5 minutes, horizontal 16:9 (1920×1080).** Same look (paper, ink, one orange accent, Playfair big
+  word, rolling counter, faceless figure, bee cameo), laid out for 16:9. Needs a **title and a thumbnail**, made with
+  the video. The 16:9 layout and render settings are written down with the first YouTube video.
+- **One topic, two scripts.** Each topic is researched once and gets a 5-minute YouTube script and its own 1-minute
+  TikTok script (its own hook and payoff, not a trimmed copy). The scenes and drawings are shared between them.
+- **The quality bar, for both: no wasted minute.** Someone who gives us 1 or 5 minutes leaves with a purpose: the real
+  answer (not vague "it depends"), the numbers that prove it, what is good and what is bad, and one thing to do.
+  Before writing, state in one sentence: "After watching, the viewer knows ___ and will ___." If a line doesn't serve
+  that, cut it. Real answers only: say what actually works and what doesn't, with sources, never hype.
+
+### YouTube 5-minute structure (on top of the script rules below)
+- **Cold open, 0–20 s:** the hook contradiction plus the promise of what they'll know by the end. No intro, no
+  "hey guys", no channel name, no "before we start".
+- **3–4 acts of about 60–80 s**, each answering one sub-question and ending on a mini-reveal or a question that
+  pulls into the next act (an open loop every 45–60 s).
+- **The "but" turn about 70% in**, then a **"what to actually do"** act: concrete steps, a line to check, numbers to plug in.
+- **Payoff line and a fast ending:** no recap of everything, no long outro. One short identity-based follow line at most.
+- Pacing: a new visual beat every 2–3 s (slightly calmer than TikTok, never still); 8–12 mini-scenes.
+
 ## The workflow (always in this order)
 
-1. **Ideas.** When asked, propose 5 topics and recommend one. Each topic needs a hook, a breakdown, a twist and a one-line payoff.
+1. **Ideas.** When asked, propose 5 topics and recommend one. Each topic needs a hook, a breakdown, a twist, a one-line
+   payoff and the "after watching, the viewer knows ___ and will ___" sentence. Each must work as both a 5-minute and a 1-minute video.
 2. **Script.** Write it in the structure below, with short lines and no target length. The person decides length.
    **The video is always exactly as long as the voiceover they send** (plus about 1 s of hold).
 3. **Voiceover.** The person makes it in **ElevenLabs** and sends the MP3. Do **not** clone, pitch-shift or
