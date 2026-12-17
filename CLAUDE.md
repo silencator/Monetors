@@ -123,19 +123,28 @@ drop what made it cringe or untrue:
 - **Characters matter more than in the car channel:** money is about people's choices, so the faceless figure
   (head, body, arms, in ink `#3a332d`) is in most scenes: paying, shrugging, pushing a cart, watching a jar fill.
 
-## The bee (optional cameo, not the main character)
+## The bee (brand signature in every video, not the main character)
 
-The channel's small mascot is a **bee**: a chunky, faceless bee with an orange body, thick ink stripes, an ink
+The channel's mascot is a **bee**: a chunky, faceless bee with an orange body, thick ink stripes, an ink
 head and pale wings outlined in ink (draw it exactly as the `bee()` function in
-`branding/profile-options/bees.html`). The human figure still carries every story; the bee is a light brand touch.
-- **Optional.** Use it when it fits naturally; a video without it is fine. Never write a line or a scene around it.
-- **Short appearances only:** about 1–2 s, at most 1–2 per video. For example it flies across during a transition,
-  carries a coin into a jar, hovers by the payoff line, or flies off at the very end.
-- **Small and out of the way:** it follows the clean-text rule (never touches text, labels or the counter) and never
-  hides the hero object.
+`branding/profile-options/bees.html`). The human figure still carries every story; the bee is the brand signature
+(the person asked for it in every video, with its buzz, "moving around").
+- **Every video: a start pass and an end flourish.** At the start it is already flying at t=0 and zips across the
+  scene band in about 1.2 s, gone before the first big word lands. At the end it comes back for the payoff
+  (e.g. drops coins into a jar), loops around the frame while the camera pulls back, and exits right before the last
+  frame, so the loop reads as one flight (it leaves right, re-enters from the left). Vary the end action per video.
+  Never write a line or a scene around it.
+- **Screen-space overlay:** draw it in its own `<svg id="beeov">` above the world (stays sharp over camera blur), driven
+  by keyframes `[t, x, y, scale]` with Catmull-Rom (`BEEK`, `crom`, `seekBee` in `lottery-neighbor/index.html`). It
+  faces left in `bee()`, so flip it by the sign of its horizontal speed; wings flap with fast rotation; scale about .48.
+- **The buzz:** `buzz()` in `lottery-neighbor/sfx/make_sfx.py`, following the same keyframes (louder near the middle
+  of the frame), written to its own stem `sfx/bee.wav`. `tools/mix.sh` mixes it separately, its loudest moment
+  `BEE_DB=-10` dB under the voice (the SFX normalization would otherwise bury it).
+- **Clean text:** it never touches text, labels or the counter and never hides the hero object. In the end flourish
+  keep its centre lower on screen than y 440 (y > 440) while the top line and big word are on screen.
 - Money meaning when it does act: honey = savings, the honeycomb = small deposits stacking up, a sting = fees and
   hidden charges.
-- Log it in the video log's "Devices used" column when it appears, and vary what it does from video to video.
+- Log what it did in the video log's "Devices used" column.
 
 ## Motion and storytelling
 

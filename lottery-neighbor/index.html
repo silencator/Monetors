@@ -33,6 +33,7 @@ text { font-family: "Inter", sans-serif; }
  <div id="world">
  </div>
  <div id="vig"></div>
+ <svg id="beeov" width="1080" height="1350" style="position:absolute;left:0;top:0;overflow:visible;pointer-events:none"></svg>
  <div id="tops"></div>
  <div id="bigs"></div>
  <div id="bottom"><div id="blabel"></div><div id="bnum"></div></div>
@@ -569,7 +570,6 @@ B_.J = () => {
     <path d="M180,${JG + 70} Q180,${JG + 60} 200,${JG + 60} L380,${JG + 60} Q400,${JG + 60} 400,${JG + 80} L400,${JG + 330} Q400,${JG + 350} 380,${JG + 350} L200,${JG + 350} Q180,${JG + 350} 180,${JG + 330} Z" fill="#b9aa97" opacity=".45"/>
     <g transform="translate(290 ${JG + 330})">${jar('jJar')}</g>
     <g id="jJarCoins">${jc}</g>
-    <g id="jBee">${bee('jB')}</g>
     ${leader('jL1', 'SEEN.')}${leader('jL2', 'UNSEEN.', 'start')}`; };
 D_.J = (t) => {
   X('jHnW', 790, JG, .82); $('jHnup').setAttribute('transform', 'translate(0 0)'); $('jHnwing').setAttribute('transform', 'translate(0 0)');
@@ -580,11 +580,6 @@ D_.J = (t) => {
   for (let k = 0; k < 14; k++) { const s0 = wt(162) - .4 + k * .11, p = prog(t, s0, .45, 'in'), row = Math.floor(k / 4), col = k % 4;
     const y1 = JG + 330 - 22 - row * 26, x1 = 290 - 54 + col * 36 + (row % 2) * 14; const g = $('jc' + k);
     g.setAttribute('opacity', p > 0 ? 1 : 0); g.setAttribute('transform', `translate(${f1(x1)} ${f1(lerp(JG + 60, y1, p))})`); }
-  // the bee (cameo) carries a coin in and drops it into the jar, then flies off
-  const bi = prog(t, wt(162) - .3, 1.0, 'io'), bo = prog(t, wt(166) - .1, .9, 'in');
-  const bx = lerp(lerp(-140, 430, bi), 1200, bo), by = lerp(lerp(JG + 120, JG + 150, bi), JG + 40, bo) + Math.sin(t * 6) * 8;
-  X('jBee', bx, by, .34, -8 + Math.sin(t * 4) * 4, bi > 0 && bo < 1 ? 1 : 0);
-  const fl = Math.sin(t * 60) * 12; $('jBwa').setAttribute('transform', `rotate(${f1(fl)} -6 -66)`); $('jBwb').setAttribute('transform', `rotate(${f1(-fl)} 44 -58)`);
   setLeader('jL1', 790, 470, 790, 470, 0, 0);
   const l1 = prog(t, wt(160) - .1, .4); setLeader('jL1', 790, 485, 790, 440, l1, clamp(l1 * 3), 0, -16);
   const l2 = prog(t, wt(162) + .1, .4); setLeader('jL2', 400, JG + 200, 470, JG + 200, l2, clamp(l2 * 3), 14, 7);
@@ -649,6 +644,27 @@ function build() {
 }
 build();
 
+
+// ================= the bee (brand signature, screen space) =================
+// keyframes [t, x, y, scale]; Catmull-Rom between them. Start: zips across the street. End: flies to the hidden jar,
+// loops around the frame and leaves right (the start pass enters from the left, so the loop reads as one flight).
+const BEEK = [
+  [[-.9, -300, 660, .48], [0, 70, 640, .48], [.4, 400, 610, .48], [.8, 760, 600, .48], [1.2, 1260, 570, .48], [1.7, 1600, 540, .48]],
+  [[wt(162) - .9, -260, 900, .46], [wt(162) - .35, -60, 880, .46], [wt(162) + .25, 230, 760, .46], [wt(162) + .7, 420, 800, .48], [wt(166) - .05, 430, 790, .48],
+   [wt(166) + .35, 520, 650, .5], [wt(166) + .7, 720, 600, .52], [wt(166) + .95, 840, 740, .54], [K0 + .7, 720, 880, .56], [K0 + .95, 560, 760, .56],
+   [K0 + 1.15, 660, 600, .56], [DUR - .05, 1250, 520, .54], [DUR + .5, 1600, 480, .54]]];
+function crom(k, t) { let i = 0; while (i < k.length - 2 && t > k[i + 1][0]) i++;
+  const p1 = k[i], p2 = k[i + 1], p0 = k[i - 1] || p1, p3 = k[i + 2] || p2, u = clamp((t - p1[0]) / (p2[0] - p1[0])), u2 = u * u, u3 = u2 * u;
+  return [1, 2, 3].map(j => .5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u3)); }
+$('beeov').innerHTML = `<g id="ovB">${bee('ovb')}</g>`;
+function seekBee(t) { const k = BEEK.find(k => t >= k[0][0] && t <= k[k.length - 1][0]);
+  if (!k) { $('ovB').setAttribute('opacity', 0); return; }
+  const [x, y, s] = crom(k, t), [x2, y2] = crom(k, Math.min(t + .05, k[k.length - 1][0] - .001)), vx = (x2 - x) / .05, vy = (y2 - y) / .05;
+  const face = -Math.tanh(vx / 120), bob = Math.sin(t * 9) * 6, tilt = clamp(vy / 40, -18, 18) * Math.sign(face || 1);
+  $('ovB').setAttribute('opacity', 1);
+  $('ovB').setAttribute('transform', `translate(${f1(x)} ${f1(y + bob)}) rotate(${f1(tilt)}) scale(${(s * (Math.abs(face) < .25 ? .25 * Math.sign(face || 1) : face)).toFixed(3)} ${s.toFixed(3)})`);
+  const fl = Math.sin(t * 70) * 16; $('ovbwa').setAttribute('transform', `rotate(${f1(fl)} -6 -66)`); $('ovbwb').setAttribute('transform', `rotate(${f1(-fl)} 44 -58)`); }
+
 // ================= render =================
 function seek(t) {
   t = clamp(t, 0, DUR);
@@ -681,6 +697,7 @@ function seek(t) {
     $('blabel').textContent = c.label; const rp = prog(t, c.r0, c.r1 - c.r0, 'io'); $('bnum').textContent = c.fmt(lerp(c.v0, c.v1, rp));
     const mv = rp > 0 && rp < 1 ? Math.sin(rp * Math.PI) : 0; $('bnum').style.filter = mv > .05 ? `blur(${(mv * 2).toFixed(1)}px)` : 'none';
     $('bnum').style.transform = `translateY(${(mv * -4).toFixed(1)}px)`; }
+  seekBee(t);
 }
 window.seek = seek; window.DUR = DUR;
 window.ready = false; document.fonts.ready.then(() => { fitBigs(); seek(0); window.ready = true; });
