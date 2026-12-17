@@ -1,6 +1,6 @@
 # Finance Shorts: faceless money explainers
 
-**Channel name: B Revenue** (YouTube). The name is a pun on the bee mascot (see "The bee" below).
+**Channel name: Brevenue** (YouTube, handle @Brevenue; said "B Revenue"). The name is a pun on the bee mascot (see "The bee" below).
 Profile picture: the **striped B** (an orange Inter ExtraBold "B" with two ink stripes and two small wings), in
 `branding/final/` (source: `branding/profile-options/pfp_b.html`, option 3).
 
