@@ -77,6 +77,20 @@ two compounding jars, inflation cart and receipt) and their `index.html`.
 - **Characters matter more than in the car channel:** money is about people's choices, so the faceless figure
   (head, body, arms, in ink `#3a332d`) is in most scenes: paying, shrugging, pushing a cart, watching a jar fill.
 
+## The bee (optional cameo, not the main character)
+
+The channel's small mascot is a **bee**: a chunky, faceless bee with an orange body, thick ink stripes, an ink
+head and pale wings outlined in ink (draw it exactly as the `bee()` function in
+`branding/profile-options/bees.html`). The human figure still carries every story; the bee is a light brand touch.
+- **Optional.** Use it when it fits naturally; a video without it is fine. Never write a line or a scene around it.
+- **Short appearances only:** about 1–2 s, at most 1–2 per video. For example it flies across during a transition,
+  carries a coin into a jar, hovers by the payoff line, or flies off at the very end.
+- **Small and out of the way:** it follows the clean-text rule (never touches text, labels or the counter) and never
+  hides the hero object.
+- Money meaning when it does act: honey = savings, the honeycomb = small deposits stacking up, a sting = fees and
+  hidden charges.
+- Log it in the video log's "Devices used" column when it appears, and vary what it does from video to video.
+
 ## Motion and storytelling
 
 Same rules and density as CarsHp ("way more graphic motion"): an action on almost every line landing on the
