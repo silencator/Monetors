@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Profile picture options</title>
+<style>
+@font-face { font-family:"Playfair"; font-style:italic; font-weight:500; src:url("assets/fonts/playfair-display-latin-500-italic.woff2") format("woff2"); }
+:root{--ink:#221d19;--soft:#3a332d;--muted:#7a7068;--orange:#D9772B;--paper:#FBF8F4}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1800px;background:#F4F1EC;font-family:Inter,sans-serif;color:var(--ink);padding:56px 50px}
+h1{font-size:38px;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.sub{font-size:17px;font-weight:600;letter-spacing:.28em;color:var(--muted);margin-bottom:44px}
+.row{display:flex;gap:34px}
+.opt{width:322px}
+.n{font-size:17px;font-weight:700;letter-spacing:.32em;color:var(--orange);margin-bottom:12px}
+.name{font-size:24px;font-weight:700;margin-bottom:18px}
+.pic{width:322px;height:322px;border-radius:50%;overflow:hidden;box-shadow:0 14px 34px rgba(70,50,30,.18)}
+.small{display:flex;align-items:center;gap:22px;margin:22px 0 16px}
+.small .pic{box-shadow:0 3px 8px rgba(70,50,30,.18)}
+.dark{background:#0f0f0f;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.dark span{color:#f1f1f1;font-size:15px;font-weight:600}
+.desc{font-size:17px;line-height:1.45;color:var(--soft)}
+svg{display:block}
+</style></head><body>
+<h1>Profile picture: 5 directions</h1>
+<div class="sub">SAME PAPER, INK AND ONE ORANGE ACCENT AS THE VIDEOS. SHOWN AT 322 · 88 · 40 · 24 PX.</div>
+<div class="row" id="row"></div>
+
+<template id="bg">
+ <defs>
+  <radialGradient id="P" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="#EEE9E2"/><stop offset=".55" stop-color="#E6DFD6"/><stop offset="1" stop-color="#CFC6BA"/></radialGradient>
+  <radialGradient id="C" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#EDBE7E"/><stop offset=".5" stop-color="#D59A55"/><stop offset="1" stop-color="#B97B3C"/></radialGradient>
+  <radialGradient id="S" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(60,40,25,.30)"/><stop offset="1" stop-color="rgba(60,40,25,0)"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#46321e" flood-opacity=".18"/></filter>
+ </defs>
+ <rect width="512" height="512" fill="url(#P)"/>
+</template>
+
+<script>
+const BG = document.getElementById('bg').innerHTML;
+const coin = (x,y,r,label=true)=>`<g filter="url(#sh)"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#C)"/><circle cx="${x}" cy="${y}" r="${r*.78}" fill="none" stroke="#B97B3C" stroke-opacity=".55" stroke-width="${r*.05}"/>${label?`<text x="${x}" y="${y+r*.36}" text-anchor="middle" font-family="Inter" font-weight="800" font-size="${r*1.0}" fill="#5A3612">$</text>`:''}</g>`;
+
+const OPTS = [
+ {name:'The italic monogram', desc:'A big Playfair italic “M” with an orange full stop, exactly like the big word and the “LABEL.” periods in the videos. Most premium and calm; reads at any size. Best if the channel name starts with M.',
+  svg:`<text x="242" y="352" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="330" fill="#221d19">M</text><circle cx="392" cy="334" r="25" fill="#D9772B"/>`},
+ {name:'The coin', desc:'One softly shaded coin with a soft shadow, the same coin that flies around in every video. Instantly says “money”, needs no letters, and stays clear even at 24 px.',
+  svg:`<ellipse cx="256" cy="420" rx="130" ry="18" fill="url(#S)"/>${coin(256,248,150)}`},
+ {name:'The price tag', desc:'A hanging paper tag with an orange $, swinging slightly on its string. Hints at “the tricks prices play on you”, the channel’s core theme, without being a logo.',
+  svg:`<path d="M256 40 C 250 90, 262 120, 256 150" fill="none" stroke="#3a332d" stroke-width="4"/>
+   <g transform="rotate(-10 256 150)" filter="url(#sh)"><path d="M196 150 L316 150 L346 210 L346 420 Q346 436 330 436 L182 436 Q166 436 166 420 L166 210 Z" fill="#FBF8F4"/>
+   <circle cx="256" cy="186" r="13" fill="none" stroke="#3a332d" stroke-width="4"/>
+   <text x="256" y="372" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="190" fill="#D9772B">$</text></g>`},
+ {name:'The figure', desc:'The faceless ink character from the videos, holding up one orange coin. Gives the channel a “person”, so the avatar matches the character viewers see in every Short.',
+  svg:`<ellipse cx="256" cy="470" rx="120" ry="14" fill="url(#S)"/>
+   <g fill="#3a332d"><circle cx="230" cy="150" r="52"/>
+   <path d="M168 230 Q230 196 292 230 L300 520 L160 520 Z"/>
+   <path d="M282 236 Q330 214 352 160" fill="none" stroke="#3a332d" stroke-width="30" stroke-linecap="round"/></g>
+   ${coin(364,120,46)}`},
+ {name:'The jar', desc:'A glass jar half full of coins, with an orange level line. It is the compounding idea in one picture (“your money growing”): the most positive, “saveable” feel of the five.',
+  svg:`<ellipse cx="256" cy="452" rx="126" ry="16" fill="url(#S)"/>
+   <rect x="190" y="98" width="132" height="34" rx="8" fill="#3a332d"/>
+   <path d="M176 140 L336 140 Q372 140 372 176 L372 408 Q372 444 336 444 L176 444 Q140 444 140 408 L140 176 Q140 140 176 140 Z" fill="#FBF8F4" fill-opacity=".55" stroke="#221d19" stroke-width="5"/>
+   <clipPath id="jc"><path d="M176 143 L336 143 Q369 143 369 176 L369 408 Q369 441 336 441 L176 441 Q143 441 143 408 L143 176 Q143 143 176 143 Z"/></clipPath>
+   <g clip-path="url(#jc)">${[...Array(4)].map((_,r)=>[...Array(5)].map((_,c)=>coin(160+c*48+(r%2)*24,420-r*40,30,false)).join('')).join('')}</g>
+   <line x1="376" y1="290" x2="420" y2="290" stroke="#D9772B" stroke-width="5"/><circle cx="420" cy="290" r="8" fill="#D9772B"/>
+   <path d="M210 170 Q200 260 206 360" stroke="#fff" stroke-opacity=".7" stroke-width="10" fill="none" stroke-linecap="round"/>`},
+];
+const row=document.getElementById('row');
+OPTS.forEach((o,i)=>{
+ const s=`<svg viewBox="0 0 512 512" width="100%" height="100%">${BG.replace(/id="(\w+)"/g,`id="$1${i}"`).replace(/url\(#(\w+)\)/g,`url(#$1${i})`)}${o.svg.replace(/url\(#(\w+)\)/g,`url(#$1${i})`).replace(/id="jc"/,`id="jc${i}"`)}</svg>`;
+ const d=document.createElement('div');d.className='opt';
+ d.innerHTML=`<div class="n">OPTION ${i+1}.</div><div class="name">${o.name}</div><div class="pic">${s}</div>
+ <div class="small"><div class="pic" style="width:88px;height:88px">${s}</div><div class="pic" style="width:40px;height:40px">${s}</div><div class="pic" style="width:24px;height:24px">${s}</div>
+ <div class="dark"><div class="pic" style="width:32px;height:32px;box-shadow:none">${s}</div><span>Shorts</span></div></div>
+ <div class="desc">${o.desc}</div>`;
+ row.appendChild(d);
+});
+// also export single 800px pics: ?only=N
+const q=new URLSearchParams(location.search).get('only');
+if(q!==null){document.body.innerHTML=`<div style="width:800px;height:800px">${row.children[+q].querySelector('.pic').innerHTML}</div>`;document.body.style.cssText='width:800px;padding:0;margin:0';}
+</script></body></html>
