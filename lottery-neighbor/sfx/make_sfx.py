@@ -79,11 +79,10 @@ def buzz(l, f0=215):
 
 # bee keyframes, the same as BEEK in index.html: loudness follows how close the bee is to the middle of the frame
 K0 = wt(166) + .45; DUR = 64.9
+DUR = 64.9
 BEEK = [
-  [[-.9, -300, 660], [0, 70, 640], [.4, 400, 610], [.8, 760, 600], [1.2, 1260, 570], [1.7, 1600, 540]],
-  [[wt(162) - .9, -260, 900], [wt(162) - .35, -60, 880], [wt(162) + .25, 230, 760], [wt(162) + .7, 420, 800], [wt(166) - .05, 430, 790],
-   [wt(166) + .35, 520, 650], [wt(166) + .7, 720, 600], [wt(166) + .95, 840, 740], [K0 + .7, 720, 880], [K0 + .95, 560, 760],
-   [K0 + 1.15, 660, 600], [DUR - .05, 1250, 520], [DUR + .5, 1600, 480]]]
+  [[62.6, -260, 860], [63.1, 200, 780], [63.5, 520, 640], [63.85, 800, 720], [64.1, 720, 880], [64.3, 560, 760],
+   [64.5, 660, 600], [DUR - .05, 1250, 520], [DUR + .5, 1600, 480]]]
 def crom(k, t):
     i = 0
     while i < len(k) - 2 and t > k[i + 1][0]: i += 1
@@ -107,7 +106,7 @@ for c in TRT: add(whoosh(1.0), c - .05, .55)
 add(whoosh(1.6), K0 - .1, .5)
 # the bee: start pass and end signature
 # the bee goes to its own stem (sfx/bee.wav) so mix.sh can set its level separately (BEE_DB)
-bee = np.zeros_like(out); bee_pass(BEEK[0], .75, bee); bee_pass(BEEK[1], 1.0, bee)
+bee = np.zeros_like(out); bee_pass(BEEK[0], 1.0, bee)
 # A: coins raining, the ticket wins, empty wallet (moth), not yours, shrug
 for k in range(14): add(tick(), .05 + k * .17 + rng.random() * .05, .35)
 add(ching(), wt(3), .7); add(ching(), wt(5) + .05, .45)

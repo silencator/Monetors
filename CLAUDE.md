@@ -128,11 +128,11 @@ drop what made it cringe or untrue:
 The channel's mascot is a **bee**: a chunky, faceless bee with an orange body, thick ink stripes, an ink
 head and pale wings outlined in ink (draw it exactly as the `bee()` function in
 `branding/profile-options/bees.html`). The human figure still carries every story; the bee is the brand signature
-(the person asked for it in every video, with its buzz, "moving around").
-- **Every video: a start pass and an end flourish.** At the start it is already flying at t=0 and zips across the
-  scene band in about 1.2 s, gone before the first big word lands. At the end it comes back for the payoff
-  (e.g. drops coins into a jar), loops around the frame while the camera pulls back, and exits right before the last
-  frame, so the loop reads as one flight (it leaves right, re-enters from the left). Vary the end action per video.
+(the person wants it in every video, at least once, with its buzz, so people know the account by it).
+- **At least once in every video, just the bee itself.** It flies in, moves around freely with its buzz, and flies
+  off: about 2 s. Put it where the screen has room for it to roam (the start, a calm middle moment, or the end; in
+  lottery-neighbor it loops around the frame during the final camera pull-back and exits right before the last frame).
+  No props or actions for it: no honey, no carrying coins, no interacting with the scene (the person's choice).
   Never write a line or a scene around it.
 - **Screen-space overlay:** draw it in its own `<svg id="beeov">` above the world (stays sharp over camera blur), driven
   by keyframes `[t, x, y, scale]` with Catmull-Rom (`BEEK`, `crom`, `seekBee` in `lottery-neighbor/index.html`). It
@@ -140,10 +140,8 @@ head and pale wings outlined in ink (draw it exactly as the `bee()` function in
 - **The buzz:** `buzz()` in `lottery-neighbor/sfx/make_sfx.py`, following the same keyframes (louder near the middle
   of the frame), written to its own stem `sfx/bee.wav`. `tools/mix.sh` mixes it separately, its loudest moment
   `BEE_DB=-10` dB under the voice (the SFX normalization would otherwise bury it).
-- **Clean text:** it never touches text, labels or the counter and never hides the hero object. In the end flourish
+- **Clean text:** it never touches text, labels or the counter and never hides the hero object. While it flies,
   keep its centre lower on screen than y 440 (y > 440) while the top line and big word are on screen.
-- Money meaning when it does act: honey = savings, the honeycomb = small deposits stacking up, a sting = fees and
-  hidden charges.
 - Log what it did in the video log's "Devices used" column.
 
 ## Motion and storytelling
