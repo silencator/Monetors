@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Bee profile pictures</title>
+<style>
+@font-face { font-family:"Playfair"; font-style:italic; font-weight:500; src:url("assets/fonts/playfair-display-latin-500-italic.woff2") format("woff2"); }
+:root{--ink:#221d19;--soft:#3a332d;--muted:#7a7068;--orange:#D9772B}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1880px;background:#F4F1EC;font-family:Inter,sans-serif;color:var(--ink);padding:56px 50px}
+h1{font-size:38px;font-weight:700;margin-bottom:6px}
+.sub{font-size:17px;font-weight:600;letter-spacing:.28em;color:var(--muted);margin-bottom:44px}
+.row{display:flex;gap:34px}.opt{width:322px}
+.n{font-size:17px;font-weight:700;letter-spacing:.32em;color:var(--orange);margin-bottom:12px}
+.name{font-size:24px;font-weight:700;margin-bottom:18px}
+.pic{width:322px;height:322px;border-radius:50%;overflow:hidden;box-shadow:0 14px 34px rgba(70,50,30,.18)}
+.small{display:flex;align-items:center;gap:22px;margin:22px 0 16px}
+.small .pic{box-shadow:0 3px 8px rgba(70,50,30,.18)}
+.dark{background:#0f0f0f;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px}
+.dark span{color:#f1f1f1;font-size:15px;font-weight:600}
+.desc{font-size:17px;line-height:1.45;color:var(--soft)} svg{display:block}
+</style></head><body>
+<h1>B Revenue: 5 profile pictures with a “B”</h1>
+<div class="sub">SHOWN AT 322 · 88 · 40 · 24 PX. THE SMALL ONES ARE WHAT MOST VIEWERS SEE.</div>
+<div class="row" id="row"></div>
+<script>
+const DEFS=(i)=>`<defs>
+ <radialGradient id="P${i}" cx="50%" cy="46%" r="62%"><stop offset="0" stop-color="#EEE9E2"/><stop offset=".55" stop-color="#E6DFD6"/><stop offset="1" stop-color="#CFC6BA"/></radialGradient>
+ <radialGradient id="C${i}" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#EDBE7E"/><stop offset=".5" stop-color="#D59A55"/><stop offset="1" stop-color="#B97B3C"/></radialGradient>
+ <radialGradient id="B${i}" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#EE9A55"/><stop offset=".6" stop-color="#D9772B"/><stop offset="1" stop-color="#B95F1C"/></radialGradient>
+ <radialGradient id="S${i}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(60,40,25,.30)"/><stop offset="1" stop-color="rgba(60,40,25,0)"/></radialGradient>
+ <filter id="sh${i}" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#46321e" flood-opacity=".2"/></filter>
+</defs><rect width="512" height="512" fill="url(#P${i})"/>`;
+let I=0;
+const coin=(x,y,r,lab=true)=>`<g filter="url(#sh${I})"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#C${I})"/><circle cx="${x}" cy="${y}" r="${r*.78}" fill="none" stroke="#B97B3C" stroke-opacity=".55" stroke-width="${r*.06}"/>${lab?`<text x="${x}" y="${y+r*.36}" text-anchor="middle" font-family="Inter" font-weight="800" font-size="${r}" fill="#5A3612">$</text>`:''}</g>`;
+// chunky faceless bee, facing left, centred at 0,0, ~240 wide at s=1
+const bee=(x,y,s,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+ <g filter="url(#sh${I})">
+  <ellipse cx="-6" cy="-66" rx="46" ry="62" transform="rotate(-28 -6 -66)" fill="#FBF8F4" fill-opacity=".9" stroke="#221d19" stroke-width="7"/>
+  <ellipse cx="44" cy="-58" rx="40" ry="54" transform="rotate(22 44 -58)" fill="#FBF8F4" fill-opacity=".9" stroke="#221d19" stroke-width="7"/>
+  <clipPath id="bc${I}${x}${y}"><ellipse cx="20" cy="10" rx="82" ry="62"/></clipPath>
+  <ellipse cx="20" cy="10" rx="82" ry="62" fill="url(#B${I})"/>
+  <g clip-path="url(#bc${I}${x}${y})" fill="#221d19"><rect x="0" y="-60" width="24" height="140"/><rect x="46" y="-60" width="24" height="140"/><rect x="90" y="-60" width="30" height="140"/></g>
+  <path d="M100 10 L128 2 L102 26 Z" fill="#221d19"/>
+  <circle cx="-74" cy="2" r="42" fill="#221d19"/>
+  <path d="M-92 -34 Q-104 -70 -84 -86" fill="none" stroke="#221d19" stroke-width="7" stroke-linecap="round"/>
+ </g></g>`;
+const hex=(cx,cy,r)=>{let p=[];for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-30);p.push((cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1));}return p.join(' ');};
+const OPTS=[
+ {name:'The italic “B.”',desc:'A big Playfair italic B with an orange full stop: the same type as the big words in your videos. The quietest and most elegant.',
+  svg:()=>`<text x="236" y="360" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="330" fill="#221d19">B</text><circle cx="384" cy="340" r="24" fill="#D9772B"/>`},
+ {name:'B with a bee',desc:'The same italic B, with a small bee flying off its top corner instead of the dot. The name and the mascot in one, still very clean.',
+  svg:()=>`<text x="206" y="388" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="320" fill="#221d19">B</text>
+   <g stroke="#7a7068" stroke-width="5" stroke-linecap="round" opacity=".5"><line x1="452" y1="146" x2="474" y2="142"/><line x1="454" y1="168" x2="476" y2="168"/></g>${bee(388,140,.46,-14)}`},
+ {name:'Striped B',desc:'A bold B in orange crossed by two ink stripes, with two small wings: the letter itself becomes the bee. The most “logo-like” of the five.',
+  svg:()=>`<clipPath id="bb${I}"><text x="256" y="388" text-anchor="middle" font-family="Inter" font-weight="800" font-size="320">B</text></clipPath>
+   <ellipse cx="206" cy="128" rx="34" ry="46" transform="rotate(-24 206 128)" fill="#FBF8F4" stroke="#221d19" stroke-width="7"/>
+   <ellipse cx="262" cy="122" rx="30" ry="42" transform="rotate(18 262 122)" fill="#FBF8F4" stroke="#221d19" stroke-width="7"/>
+   <g filter="url(#sh${I})"><g clip-path="url(#bb${I})"><rect x="0" y="0" width="512" height="512" fill="url(#B${I})"/><rect x="0" y="232" width="512" height="34" fill="#221d19"/><rect x="0" y="312" width="512" height="34" fill="#221d19"/></g></g>`},
+ {name:'B in a hexagon',desc:'An italic B inside one thin honeycomb cell, with an orange dot. Geometric and calm; the hexagon quietly says “bee” without drawing one.',
+  svg:()=>`<polygon points="${hex(256,262,172)}" fill="#FBF8F4" fill-opacity=".6" stroke="#221d19" stroke-width="8" stroke-linejoin="round"/>
+   <text x="248" y="350" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="230" fill="#221d19">B</text><circle cx="352" cy="336" r="17" fill="#D9772B"/>`},
+ {name:'The B coin',desc:'The channel’s coin with a B stamped on it instead of a $. Money at first glance, and reads clearly even at 24 px.',
+  svg:()=>`<ellipse cx="256" cy="430" rx="130" ry="17" fill="url(#S${I})"/>${coin(256,250,150,false)}<text x="252" y="316" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="190" fill="#5A3612">B</text>`},
+];
+const row=document.getElementById('row');
+OPTS.forEach((o,i)=>{I=i;const s=`<svg viewBox="0 0 512 512" width="100%" height="100%">${DEFS(i)}${o.svg()}</svg>`;
+ const d=document.createElement('div');d.className='opt';
+ d.innerHTML=`<div class="n">OPTION ${i+1}.</div><div class="name">${o.name}</div><div class="pic">${s}</div>
+ <div class="small"><div class="pic" style="width:88px;height:88px">${s}</div><div class="pic" style="width:40px;height:40px">${s}</div><div class="pic" style="width:24px;height:24px">${s}</div>
+ <div class="dark"><div class="pic" style="width:32px;height:32px;box-shadow:none">${s}</div><span>Shorts</span></div></div><div class="desc">${o.desc}</div>`;
+ row.appendChild(d);});
+const q=new URLSearchParams(location.search).get('only');
+if(q!==null){document.body.innerHTML=`<div style="width:800px;height:800px">${row.children[+q].querySelector('.pic').innerHTML}</div>`;document.body.style.cssText='width:800px;padding:0;margin:0';}
+</script></body></html>
