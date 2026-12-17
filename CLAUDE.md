@@ -166,6 +166,7 @@ into where the money goes; an ATM printing a receipt; a cursor clicking "subscri
 
 | Video | Folder | Hero object | Devices used |
 |---|---|---|---|
+| Your Neighbor Won the Lottery (TikTok, 64.9 s) | `lottery-neighbor/` | two houses on one street (you vs the winner) | Volvo-style world camera gliding across 10 cells, looping back to frame 1; coin rain at t=0; winning ticket; moth from an empty wallet; property line; top-down street map with magnifier and rings; doorstep papers + calendar 1→2; furniture struck out; house growing + SUV + LOAN tags; thought bubble; tape measure; bill stack toppling on "broke"; eyes closing on "nobody"; hidden jar filling under your house (SEEN./UNSEEN.); counter $1,000 → +2.4%; bee once at the end, looping around the frame with its buzz during the pull-back |
 
 Add a row after every finished video.
 
