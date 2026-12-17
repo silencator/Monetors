@@ -50,10 +50,10 @@ const OPTS=[
   svg:()=>`<text x="206" y="388" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="320" fill="#221d19">B</text>
    <g stroke="#7a7068" stroke-width="5" stroke-linecap="round" opacity=".5"><line x1="452" y1="146" x2="474" y2="142"/><line x1="454" y1="168" x2="476" y2="168"/></g>${bee(388,140,.46,-14)}`},
  {name:'Striped B',desc:'A bold B in orange crossed by two ink stripes, with two small wings: the letter itself becomes the bee. The most “logo-like” of the five.',
-  svg:()=>`<clipPath id="bb${I}"><text x="256" y="388" text-anchor="middle" font-family="Inter" font-weight="800" font-size="320">B</text></clipPath>
+  svg:()=>`<g transform="translate(0 22)"><clipPath id="bb${I}"><text x="256" y="388" text-anchor="middle" font-family="Inter" font-weight="800" font-size="320">B</text></clipPath>
    <ellipse cx="206" cy="128" rx="34" ry="46" transform="rotate(-24 206 128)" fill="#FBF8F4" stroke="#221d19" stroke-width="7"/>
    <ellipse cx="262" cy="122" rx="30" ry="42" transform="rotate(18 262 122)" fill="#FBF8F4" stroke="#221d19" stroke-width="7"/>
-   <g filter="url(#sh${I})"><g clip-path="url(#bb${I})"><rect x="0" y="0" width="512" height="512" fill="url(#B${I})"/><rect x="0" y="232" width="512" height="34" fill="#221d19"/><rect x="0" y="312" width="512" height="34" fill="#221d19"/></g></g>`},
+   <g filter="url(#sh${I})"><g clip-path="url(#bb${I})"><rect x="0" y="0" width="512" height="512" fill="url(#B${I})"/><rect x="0" y="232" width="512" height="34" fill="#221d19"/><rect x="0" y="312" width="512" height="34" fill="#221d19"/></g></g></g>`},
  {name:'B in a hexagon',desc:'An italic B inside one thin honeycomb cell, with an orange dot. Geometric and calm; the hexagon quietly says “bee” without drawing one.',
   svg:()=>`<polygon points="${hex(256,262,172)}" fill="#FBF8F4" fill-opacity=".6" stroke="#221d19" stroke-width="8" stroke-linejoin="round"/>
    <text x="248" y="350" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="230" fill="#221d19">B</text><circle cx="352" cy="336" r="17" fill="#D9772B"/>`},
