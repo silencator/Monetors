@@ -18,8 +18,10 @@ two compounding jars, inflation cart and receipt) and their `index.html`.
 
 ## The two formats (the person's goal)
 
-- **TikTok: about 1 minute, vertical.** Same house style and pipeline as below.
-- **YouTube: about 5 minutes, horizontal 16:9 (1920×1080).** Same look (paper, ink, one orange accent, Playfair big
+- **TikTok: about 1 minute, 4:5 (1080×1350).** The person's choice; keep 4:5, don't switch to 9:16. Same house style,
+  layout and pipeline as below.
+- **YouTube: long-form only, about 5 minutes, horizontal 16:9 (1920×1080).** No YouTube Shorts for this channel
+  (the person wants long videos for the better CPM); don't propose Shorts cut-downs. Same look (paper, ink, one orange accent, Playfair big
   word, rolling counter, faceless figure, bee cameo), laid out for 16:9. Needs a **title and a thumbnail**, made with
   the video. The 16:9 layout and render settings are written down with the first YouTube video.
 - **One topic, two scripts.** Each topic is researched once and gets a 5-minute YouTube script and its own 1-minute
