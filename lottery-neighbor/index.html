@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Your Neighbor Won the Lottery</title>
+<style>
+@font-face { font-family: "Playfair"; font-style: italic; font-weight: 500; src: url("assets/fonts/playfair-display-latin-500-italic.woff2") format("woff2"); }
+:root { --ink:#221d19; --soft:#3a332d; --muted:#7a7068; --orange:#D9772B; --paper:#FBF8F4; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: #000; }
+#stage { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", sans-serif; color: var(--ink);
+  background: radial-gradient(ellipse 72% 62% at 50% 50%, #EEE9E2 0%, #E8E2DA 45%, #DAD2C8 80%, #CFC6BA 100%); }
+#world { position: absolute; left: 0; top: 0; width: 1px; height: 1px; transform-origin: 0 0; }
+svg.cell { position: absolute; width: 1080px; height: 1350px; overflow: visible; display: none; }
+#grain { position: absolute; inset: 0; opacity: .07; mix-blend-mode: multiply; pointer-events: none; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 65% at 50% 52%, rgba(0,0,0,0) 55%, rgba(60,40,25,.18) 100%); }
+.topline { position: absolute; left: 20px; right: 20px; top: 92px; text-align: center; font-size: 46px; font-weight: 500; letter-spacing: -0.015em; color: var(--soft); white-space: nowrap; }
+.topline span { display: inline-block; margin: 0 .12em; }
+.big { position: absolute; left: 0; right: 0; top: 148px; height: 220px; display: flex; align-items: center; justify-content: center;
+  font-family: "Playfair"; font-style: italic; font-weight: 500; font-size: 178px; letter-spacing: -0.02em; white-space: pre; line-height: 1; }
+.big span { display: inline-block; }
+.big .o { color: var(--orange); }
+#bottom { position: absolute; left: 0; right: 0; top: 1142px; text-align: center; }
+#blabel { font-size: 17px; font-weight: 600; letter-spacing: .32em; color: var(--muted); }
+#bnum { font-size: 84px; font-weight: 800; letter-spacing: -0.03em; margin-top: 8px; font-variant-numeric: tabular-nums; color: var(--orange); }
+text { font-family: "Inter", sans-serif; }
+.lab { font-size: 17px; font-weight: 700; letter-spacing: .32em; fill: #7a7068; }
+.labd { font-size: 19px; font-weight: 700; letter-spacing: .3em; fill: #3a332d; }
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="world">
+ </div>
+ <div id="vig"></div>
+ <div id="tops"></div>
+ <div id="bigs"></div>
+ <div id="bottom"><div id="blabel"></div><div id="bnum"></div></div>
+ <svg id="grain" width="1080" height="1350"><filter id="gf"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gf)"/></svg>
+ <svg width="0" height="0" style="position:absolute"><defs id="gdefs"></defs></svg>
+</div>
+<script src="words.js"></script>
+<script>
+// ================= helpers =================
+const E = { lin: x => x, out: x => 1 - Math.pow(1 - x, 3), in: x => x * x * x,
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  sine: x => .5 - .5 * Math.cos(Math.PI * x),
+  back: x => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); } };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, s, d, e = 'out') => E[e](clamp((t - s) / d));
+const lerp = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const W = window.WORDS, wt = i => W[i].s;
+const DUR = 64.9;
+const pulse = (t, s, d = .5) => (t < s || t > s + d) ? 0 : Math.sin((t - s) / d * Math.PI);
+const f1 = v => (+v).toFixed(1);
+// transform an svg element: translate, rotate, scale, opacity
+function X(id, x, y, s = 1, r = 0, o = 1, sy) { const el = typeof id === 'string' ? $(id) : id; if (!el) return;
+  el.setAttribute('transform', `translate(${f1(x)} ${f1(y)}) rotate(${f1(r)}) scale(${(+s).toFixed(4)} ${(sy === undefined ? +s : sy).toFixed(4)})`);
+  el.setAttribute('opacity', clamp(o).toFixed(3)); el.style.display = o < .003 ? 'none' : ''; }
+function O(id, o) { const el = typeof id === 'string' ? $(id) : id; el.setAttribute('opacity', clamp(o).toFixed(3)); el.style.display = o < .003 ? 'none' : ''; }
+function A(id, o) { const el = typeof id === 'string' ? $(id) : id; for (const k in o) el.setAttribute(k, o[k]); return el; }
+function rot(id, deg, cx, cy) { $(id).setAttribute('transform', `rotate(${f1(deg)} ${cx} ${cy})`); }
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  const m = k > 0 ? 255 : 0, a = Math.abs(k); r = Math.round(r + (m - r) * a); g = Math.round(g + (m - g) * a); b = Math.round(b + (m - b) * a);
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1); }
+const DEFS = [];
+function vgrad(id, base, k = .22) { DEFS.push(`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${shade(base, k)}"/><stop offset=".5" stop-color="${base}"/><stop offset="1" stop-color="${shade(base, -k)}"/></linearGradient>`); return `url(#${id})`; }
+DEFS.push(`<radialGradient id="tyreG"><stop offset=".6" stop-color="#2c2622"/><stop offset=".92" stop-color="#1b1714"/><stop offset="1" stop-color="#2a2420"/></radialGradient>
+ <linearGradient id="rimG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1eeea"/><stop offset=".5" stop-color="#bdb6ad"/><stop offset="1" stop-color="#8f877e"/></linearGradient>
+ <linearGradient id="chromeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f3ee"/><stop offset=".45" stop-color="#c3bcb3"/><stop offset=".55" stop-color="#8f877e"/><stop offset="1" stop-color="#e2ddd6"/></linearGradient>
+ <linearGradient id="glassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55616b"/><stop offset=".6" stop-color="#36404a"/><stop offset="1" stop-color="#2a3138"/></linearGradient>
+ <linearGradient id="metalG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f1ec"/><stop offset=".5" stop-color="#b3aca3"/><stop offset="1" stop-color="#7f776e"/></linearGradient>
+ <radialGradient id="shG"><stop offset="0" stop-color="rgba(60,40,25,.38)"/><stop offset="1" stop-color="rgba(60,40,25,0)"/></radialGradient>
+ <radialGradient id="glowG"><stop offset="0" stop-color="rgba(255,250,240,.95)"/><stop offset="1" stop-color="rgba(255,250,240,0)"/></radialGradient>
+ <radialGradient id="planetG" cx=".5" cy=".18" r=".6"><stop offset="0" stop-color="#E9E3DA"/><stop offset=".6" stop-color="#D6CCBF"/><stop offset="1" stop-color="#C3B7A8"/></radialGradient>
+ <linearGradient id="paperG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDFBF7"/><stop offset="1" stop-color="#F1ECE4"/></linearGradient>
+ <linearGradient id="seatG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f3934"/><stop offset=".5" stop-color="#554d46"/><stop offset="1" stop-color="#37312c"/></linearGradient>
+ <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E4DED6"/><stop offset="1" stop-color="#EEE9E2"/></linearGradient>
+ <linearGradient id="gndG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d6cdc2" stop-opacity="0"/><stop offset=".1" stop-color="#d6cdc2"/><stop offset=".9" stop-color="#d6cdc2"/><stop offset="1" stop-color="#d6cdc2" stop-opacity="0"/></linearGradient>
+ <filter id="soft" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#46321e" flood-opacity=".18"/></filter>
+ <filter id="soft2" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#46321e" flood-opacity=".2"/></filter>`);
+
+// ----- belt webbing (a path drawn as a strap) -----
+function strap(id, d = '', w = 30) {
+  return `<g id="${id}"><path id="${id}a" d="${d}" fill="none" stroke="#34302c" stroke-width="${w}" stroke-linecap="butt" stroke-linejoin="round"/>
+   <path id="${id}b" d="${d}" fill="none" stroke="#4d4640" stroke-width="${w * .55}" stroke-linecap="butt" stroke-linejoin="round"/>
+   <path id="${id}c" d="${d}" fill="none" stroke="#7c736a" stroke-width="2" stroke-dasharray="9 7" stroke-linejoin="round"/></g>`; }
+function strapD(id, d) { ['a', 'b', 'c'].forEach(k => $(id + k).setAttribute('d', d)); }
+function strapDraw(id, len, p) { ['a', 'b'].forEach(k => { $(id + k).setAttribute('stroke-dasharray', `${f1(len * p)} 99999`); });
+  $(id + 'c').setAttribute('opacity', p > .98 ? 1 : 0); }
+function buckle(id, s = 1) { return `<g id="${id}"><rect x="${-22 * s}" y="${-15 * s}" width="${44 * s}" height="${30 * s}" rx="${6 * s}" fill="url(#metalG)" stroke="#6b645d" stroke-width="2"/>
+  <rect x="${-12 * s}" y="${-6 * s}" width="${24 * s}" height="${12 * s}" rx="${3 * s}" fill="#3a332d"/></g>`; }
+
+// ----- wheels -----
+function wheel(id, cx, cy, r, style = 'alloy') {
+  const R = r * .64; let s = '';
+  if (style === 'alloy') {
+    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, a2 = a + .13;
+      s += `<path d="M${f1(Math.cos(a) * R * .26)} ${f1(Math.sin(a) * R * .26)} L${f1(Math.cos(a - .05) * R * .95)} ${f1(Math.sin(a - .05) * R * .95)} L${f1(Math.cos(a2) * R * .95)} ${f1(Math.sin(a2) * R * .95)} Z" fill="url(#rimG)"/>`; }
+    s = `<circle r="${f1(R * .98)}" fill="#2a2522"/><circle r="${f1(R * .8)}" fill="#4a433d"/>${s}<circle r="${f1(R * .27)}" fill="url(#rimG)"/><circle r="${f1(R * .08)}" fill="#6b645d"/>`;
+  } else { // period hubcap
+    for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI * 2; s += `<circle cx="${f1(Math.cos(a) * R * .55)}" cy="${f1(Math.sin(a) * R * .55)}" r="${f1(r * .05)}" fill="#7f776e"/>`; }
+    s = `<circle r="${f1(R * 1.12)}" fill="#efe9e0"/><circle r="${f1(R * .98)}" fill="#3a332d"/><circle r="${f1(R * .86)}" fill="url(#chromeG)"/><circle r="${f1(R * .5)}" fill="url(#rimG)"/>${s}<path d="M${f1(-R * .3)} ${f1(-R * .62)} L${f1(R * .3)} ${f1(-R * .62)}" stroke="#fff" stroke-opacity=".5" stroke-width="${f1(r * .05)}"/>`;
+  }
+  return `<g transform="translate(${cx} ${cy})"><circle r="${r}" fill="url(#tyreG)"/><circle r="${f1(r * .9)}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${f1(r * .05)}"/>
+    <g id="${id}">${s}</g><path d="M${f1(-r * .7)} ${f1(-r * .7)} A${f1(r * .99)} ${f1(r * .99)} 0 0 1 ${f1(r * .2)} ${f1(-r * .98)}" stroke="rgba(255,255,255,.16)" stroke-width="${f1(r * .05)}" fill="none"/></g>`; }
+
+// ----- cars (side view, facing right, ground y = 0, x from about -300 to 300) -----
+const CARS = {
+  wagon: { body: 'M-292,-58 L-292,-112 Q-290,-134 -268,-140 L-232,-148 Q-198,-196 -118,-200 L84,-200 Q120,-198 146,-172 L196,-128 Q262,-120 288,-104 Q302,-94 300,-70 L298,-44 Q296,-30 282,-30 L-278,-30 Q-292,-32 -292,-58 Z',
+    glass: 'M-222,-146 Q-192,-186 -120,-189 L78,-189 Q108,-187 130,-166 L170,-132 L-226,-132 Q-232,-136 -222,-146 Z', pillars: [-44, -164], wheels: [[-188, -50, 50], [192, -50, 50]], style: 'alloy',
+    extra: `<path d="M262,-112 L294,-104 L292,-92 L258,-98 Z" fill="#F7F2E8" stroke="#bdb6ad" stroke-width="2"/><path d="M-293,-124 L-280,-127 L-279,-98 L-293,-97 Z" fill="#8a3d2c"/>
+      <path d="M-40,-130 L-44,-38 M118,-130 Q124,-84 110,-38" stroke="rgba(30,20,15,.28)" stroke-width="2.5" fill="none"/><rect x="-28" y="-118" width="30" height="6" rx="3" fill="rgba(30,20,15,.35)"/><rect x="128" y="-118" width="26" height="6" rx="3" fill="rgba(30,20,15,.35)"/>
+      <path d="M150,-140 L170,-136 L166,-126 L148,-128 Z" fill="#3a332d"/>` },
+  hump: { body: 'M-268,-44 Q-288,-58 -284,-92 Q-270,-140 -196,-176 Q-120,-214 -30,-214 Q50,-212 98,-168 L132,-134 Q222,-130 264,-112 Q286,-100 284,-70 L282,-48 Q280,-36 266,-36 L-254,-36 Q-266,-38 -268,-44 Z',
+    glass: 'M-214,-140 Q-168,-190 -60,-196 Q22,-196 70,-160 L92,-140 Z', pillars: [-80, -178], wheels: [[-172, -44, 44], [188, -44, 44]], style: 'hub',
+    extra: `<path d="M110,-38 Q118,-112 190,-118 Q256,-116 272,-62 L272,-38 Z" fill="rgba(0,0,0,.08)"/><path d="M-262,-40 Q-252,-122 -172,-126 Q-98,-122 -86,-40 Z" fill="rgba(0,0,0,.08)"/>
+      <rect x="262" y="-64" width="30" height="13" rx="6" fill="url(#chromeG)"/><rect x="-294" y="-64" width="32" height="13" rx="6" fill="url(#chromeG)"/>
+      <circle cx="254" cy="-102" r="13" fill="url(#chromeG)"/><circle cx="254" cy="-102" r="8" fill="#F7F2E8"/><path d="M272,-92 L272,-72 M278,-90 L278,-72" stroke="#bdb6ad" stroke-width="3"/>
+      <path d="M-80,-138 L-84,-40" stroke="rgba(30,20,15,.28)" stroke-width="2.5"/><rect x="-66" y="-122" width="24" height="5" rx="2" fill="url(#chromeG)"/>` },
+  sedan60: { body: 'M-292,-48 L-294,-104 Q-292,-120 -272,-124 L-196,-128 Q-166,-192 -84,-196 L52,-196 Q96,-194 122,-150 L140,-126 L274,-120 Q294,-116 294,-92 L292,-50 Q290,-38 276,-38 L-278,-38 Q-292,-40 -292,-48 Z',
+    glass: 'M-180,-130 Q-152,-184 -84,-186 L50,-186 Q86,-184 108,-148 L120,-130 Z', pillars: [-40], wheels: [[-182, -44, 44], [186, -44, 44]], style: 'hub',
+    extra: `<path d="M-288,-90 L290,-88" stroke="url(#chromeG)" stroke-width="4"/><rect x="266" y="-62" width="34" height="13" rx="6" fill="url(#chromeG)"/><rect x="-300" y="-62" width="34" height="13" rx="6" fill="url(#chromeG)"/>
+      <circle cx="280" cy="-104" r="11" fill="url(#chromeG)"/><circle cx="280" cy="-104" r="7" fill="#F7F2E8"/><path d="M-40,-128 L-42,-40" stroke="rgba(30,20,15,.28)" stroke-width="2.5"/><rect x="-24" y="-116" width="24" height="5" rx="2" fill="url(#chromeG)"/>` },
+  sedan: { body: 'M-292,-58 L-292,-104 Q-286,-122 -256,-126 L-186,-134 Q-124,-196 -40,-198 L56,-198 Q108,-196 148,-150 L180,-124 Q264,-116 290,-102 Q302,-92 300,-68 L298,-42 Q296,-30 282,-30 L-278,-30 Q-292,-32 -292,-58 Z',
+    glass: 'M-170,-136 Q-120,-186 -40,-188 L54,-188 Q96,-186 130,-150 L150,-132 Z', pillars: [-46], wheels: [[-186, -50, 50], [190, -50, 50]], style: 'alloy',
+    extra: `<path d="M258,-110 L294,-100 L292,-90 L256,-96 Z" fill="#F7F2E8" stroke="#bdb6ad" stroke-width="2"/><path d="M-293,-114 L-276,-118 L-276,-96 L-293,-96 Z" fill="#8a3d2c"/>
+      <path d="M-46,-132 L-48,-38" stroke="rgba(30,20,15,.28)" stroke-width="2.5"/><rect x="-34" y="-118" width="28" height="6" rx="3" fill="rgba(30,20,15,.35)"/>` },
+  suv: { body: 'M-290,-60 L-292,-150 Q-290,-176 -264,-180 L-214,-184 Q-190,-226 -130,-228 L90,-228 Q120,-226 140,-200 L180,-150 Q262,-140 288,-124 Q300,-112 298,-84 L296,-50 Q294,-36 280,-36 L-276,-36 Q-290,-38 -290,-60 Z',
+    glass: 'M-232,-176 Q-204,-216 -132,-218 L88,-218 Q112,-216 128,-196 L160,-158 L-236,-158 Z', pillars: [-50, -160], wheels: [[-186, -56, 56], [192, -56, 56]], style: 'alloy', extra: '' },
+};
+function car(id, kind, color, o = {}) {
+  const c = CARS[kind], paint = vgrad(id + 'p', color);
+  const body = o.body || c.body;
+  let pil = c.pillars.map(x => `<rect x="${x - 6}" y="-200" width="12" height="80" fill="${paint}"/>`).join('');
+  const inside = o.inside || '';
+  return `<g id="${id}"><ellipse cx="0" cy="2" rx="300" ry="16" fill="url(#shG)"/>
+    <g id="${id}bd"><path d="${body}" fill="${paint}"/>
+    <clipPath id="${id}cl"><path d="${body}"/></clipPath>
+    <g clip-path="url(#${id}cl)"><path d="${c.glass}" fill="url(#glassG)"/>${inside}<path d="${c.glass}" fill="rgba(70,85,95,.18)"/>
+      <path d="M-200,-196 L-150,-196 L-260,-120 L-300,-120 Z" fill="rgba(255,255,255,.12)" transform="translate(${o.glint || 140} 0)"/>${pil}
+      ${c.wheels.map(w => `<path d="M${w[0] - w[2] * 1.16},${-30} A${w[2] * 1.16},${w[2] * 1.16} 0 0 1 ${w[0] + w[2] * 1.16},${-30} L${w[0] + w[2] * 1.16},0 L${w[0] - w[2] * 1.16},0 Z" fill="#26211d"/>`).join('')}
+      <path d="M-300,-96 L300,-92" stroke="rgba(255,255,255,.22)" stroke-width="3"/><path d="M-300,-40 L300,-40" stroke="rgba(30,20,15,.22)" stroke-width="10"/></g>
+    ${c.extra}${o.over || ''}</g>
+    ${c.wheels.map((w, k) => wheel(id + 'w' + k, w[0], w[1], w[2], c.style)).join('')}</g>`; }
+function spin(id, a) { const k0 = $(id + 'w0'), k1 = $(id + 'w1'); if (k0) k0.setAttribute('transform', `rotate(${f1(a)})`); if (k1) k1.setAttribute('transform', `rotate(${f1(a)})`); }
+
+// ----- faceless figure (standing), feet at (0,0), about 250 tall -----
+function fig(id, body = '#8d857c', arm = '#7d756d', head = '#3a332d', extra = '') {
+  return `<g id="${id}"><g transform="translate(-60 -245)">
+    <g id="${id}lL"><path d="M52 160 L48 240" stroke="#2a2420" stroke-width="16" stroke-linecap="round"/></g><g id="${id}lR"><path d="M68 160 L72 240" stroke="#2a2420" stroke-width="16" stroke-linecap="round"/></g>
+    <rect x="32" y="70" width="56" height="100" rx="28" fill="${body}"/>
+    <g id="${id}aL"><path d="M38 86 L28 150" stroke="${arm}" stroke-width="13" stroke-linecap="round"/></g><g id="${id}aR"><path d="M82 86 L92 150" stroke="${arm}" stroke-width="13" stroke-linecap="round"/></g>
+    <g id="${id}h"><circle cx="60" cy="40" r="28" fill="${head}"/>${extra}</g></g></g>`; }
+function walk(id, t, amt = 1, armL = 0, armR = 0) { const sw = Math.sin(t * 10) * 16 * amt;
+  rot(id + 'lL', sw, 52, 160); rot(id + 'lR', -sw, 68, 160); rot(id + 'aL', -sw * .8 + armL, 38, 86); rot(id + 'aR', sw * .8 - armR, 82, 86); }
+const HAT = `<path d="M30 30 Q60 22 90 30 L84 22 Q78 4 60 4 Q42 4 36 22 Z" fill="#2a2420"/>`;
+
+// ----- icons (white circle, thin line icon, caption) -----
+function icon(id, inner, cap) {
+  return `<g id="${id}"><circle r="58" fill="#FBF8F4" filter="url(#soft)"/><g fill="none" stroke="#3a332d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">${inner}</g>
+    ${cap ? `<text class="lab" y="96" text-anchor="middle">${cap}</text>` : ''}<g id="${id}x" opacity="0"><path d="M-44,-44 L44,44 M44,-44 L-44,44" stroke="#221d19" stroke-width="9" stroke-linecap="round"/></g></g>`; }
+const IC = {
+  engine: `<path d="M-26,-10 h40 l8,8 h8 v20 h-8 l-8,8 h-40 l-8,-8 v-20 Z"/><path d="M-14,-10 v-8 h20 v8 M-34,2 h-6"/>`,
+  speed: `<path d="M-28,12 A30,30 0 1 1 28,12"/><path d="M0,6 L16,-14"/><circle cx="0" cy="6" r="4" fill="#3a332d"/>`,
+  hand: `<path d="M-12,24 v-30 a5,5 0 0 1 10,0 v18 M-2,6 v-24 a5,5 0 0 1 10,0 v24 M8,6 v-20 a5,5 0 0 1 10,0 v28 q0,18 -18,18 h-6 q-12,0 -18,-12 l-10,-18 a5,5 0 0 1 9,-5 l7,10"/>`,
+  belt: `<path d="M-22,-26 L14,22 M-24,22 L22,22"/><rect x="8" y="14" width="16" height="12" rx="2"/>`,
+  check: `<path d="M-22,2 L-6,18 L24,-16" stroke-width="7"/>`,
+  bulb: `<path d="M-14,10 a22,22 0 1 1 28,0 v10 h-28 Z"/><path d="M-10,28 h20"/>`,
+};
+// leader label: dot, line, label text
+function leader(id, text, anchor = 'middle') { return `<g id="${id}" opacity="0"><line id="${id}l" stroke="#3a332d" stroke-width="2.5"/><circle id="${id}d" r="7" fill="#3a332d"/><text id="${id}t" class="labd" text-anchor="${anchor}">${text}</text></g>`; }
+function setLeader(id, x0, y0, x1, y1, p, o, tx = 0, ty = -14) {
+  A(id + 'd', { cx: x0, cy: y0 }); A(id + 'l', { x1: x0, y1: y0, x2: f1(lerp(x0, x1, p)), y2: f1(lerp(y0, y1, p)) });
+  A(id + 't', { x: x1 + tx, y: y1 + ty }); $(id + 't').setAttribute('opacity', clamp((p - .6) / .4)); O(id, o); }
+function sparkle(id) { return `<g id="${id}" opacity="0">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => `<line id="${id}_${k}" stroke="#D9772B" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>`; }
+function setSparkle(id, x, y, p, r0 = 30, r1 = 70) { const g = $(id); if (p <= 0 || p >= 1) { g.style.display = 'none'; return; } g.style.display = ''; g.setAttribute('opacity', 1);
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, ra = lerp(r0, r1, E.out(p)), rb = lerp(r0, r1, clamp(E.out(p) * 1.6 - .5));
+    A(id + '_' + k, { x1: f1(x + Math.cos(a) * rb), y1: f1(y + Math.sin(a) * rb), x2: f1(x + Math.cos(a) * ra), y2: f1(y + Math.sin(a) * ra), 'stroke-opacity': (1 - p).toFixed(2) }); } }
+function giftBox(id, s = 1) { // a wrapped box: belt-webbing ribbon, tiny buckle in the bow
+  return `<g id="${id}"><g transform="scale(${s})"><rect x="-90" y="-60" width="180" height="140" rx="10" fill="#FBF8F4" filter="url(#soft)"/>
+    <rect x="-90" y="-60" width="180" height="140" rx="10" fill="url(#paperG)"/><rect x="-16" y="-60" width="32" height="140" fill="#3a332d"/><rect x="-6" y="-60" width="12" height="140" fill="#4d4640"/>
+    <g id="${id}lid"><rect x="-100" y="-88" width="200" height="34" rx="8" fill="#F3EEE7" stroke="#e2dbd1" stroke-width="2"/><rect x="-16" y="-88" width="32" height="34" fill="#3a332d"/>
+     <path d="M0,-88 C-30,-130 -78,-118 -60,-96 C-50,-86 -24,-88 0,-88 Z" fill="#3a332d"/><path d="M0,-88 C30,-130 78,-118 60,-96 C50,-86 24,-88 0,-88 Z" fill="#3a332d"/>
+     <rect x="-12" y="-98" width="24" height="18" rx="4" fill="url(#metalG)"/></g></g></g>`; }
+function card(id, w, h, inner, r = 18) { return `<g id="${id}"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="${r}" fill="#FBF8F4" filter="url(#soft)"/>${inner}</g>`; }
+
+// ================= extra drawing helpers (finance) =================
+DEFS.push(`<radialGradient id="coinG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#EDBE7E"/><stop offset=".5" stop-color="#D59A55"/><stop offset="1" stop-color="#B97B3C"/></radialGradient>
+ <radialGradient id="beeG" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#EE9A55"/><stop offset=".6" stop-color="#D9772B"/><stop offset="1" stop-color="#B95F1C"/></radialGradient>
+ <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDFBF7"/><stop offset="1" stop-color="#EDE6DC"/></linearGradient>
+ <linearGradient id="wallG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4EEE6"/><stop offset="1" stop-color="#E2D9CD"/></linearGradient>
+ <linearGradient id="roofG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b625a"/><stop offset="1" stop-color="#4a433d"/></linearGradient>
+ <linearGradient id="soilG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8cdbf"/><stop offset="1" stop-color="#c9bcac"/></linearGradient>
+ <linearGradient id="tapeG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe3c6"/><stop offset="1" stop-color="#d8c79f"/></linearGradient>
+ <radialGradient id="goldGlow"><stop offset="0" stop-color="rgba(237,190,126,.75)"/><stop offset="1" stop-color="rgba(237,190,126,0)"/></radialGradient>
+ <radialGradient id="spotG" cx=".5" cy="0" r="1"><stop offset="0" stop-color="rgba(255,252,246,.85)"/><stop offset="1" stop-color="rgba(255,252,246,0)"/></radialGradient>`);
+
+// house: ground centre at (0,0), about 300 wide and 300 tall. Parts: <id>wing (slides out), <id>up (extra floor), <id>win (window glow)
+function house(id, o = {}) {
+  const wing = o.wing ? `<g id="${id}wing"><rect x="40" y="-150" width="230" height="150" rx="4" fill="url(#wallG2)" filter="url(#soft2)"/>
+     <path d="M30,-146 L150,-196 L280,-146 Z" fill="url(#roofG)"/><rect x="170" y="-118" width="80" height="118" rx="4" fill="#d6cdc2"/>
+     ${[0, 1, 2, 3].map(k => `<line x1="174" y1="${-100 + k * 24}" x2="246" y2="${-100 + k * 24}" stroke="#bdb2a4" stroke-width="3"/>`).join('')}
+     <rect x="70" y="-112" width="60" height="46" rx="4" fill="url(#glassG)"/></g>` : '';
+  const up = o.up ? `<g id="${id}up"><rect x="-130" y="-330" width="260" height="160" rx="4" fill="url(#wallG)" filter="url(#soft2)"/>
+     <rect x="-100" y="-300" width="66" height="56" rx="4" fill="url(#glassG)"/><rect x="34" y="-300" width="66" height="56" rx="4" fill="url(#glassG)"/>
+     <path d="M-104,-272 L-30,-272 M30,-272 L104,-272" stroke="#F7F2E8" stroke-width="3"/></g>` : '';
+  return `<g id="${id}"><ellipse cx="0" cy="4" rx="190" ry="14" fill="url(#shG)"/>${wing}${up}
+    <g id="${id}main"><g id="${id}roof"><path d="M-178,-182 L0,-300 L178,-182 Z" fill="url(#roofG)"/><rect x="82" y="-282" width="30" height="58" fill="#5d5650"/></g>
+    <rect x="-150" y="-190" width="300" height="190" rx="4" fill="url(#wallG)" filter="url(#soft2)"/>
+    <rect x="-150" y="-190" width="300" height="12" fill="rgba(60,40,25,.08)"/>
+    <rect x="-26" y="-112" width="52" height="112" rx="5" fill="#6b625a"/><circle cx="14" cy="-56" r="4" fill="#cfc6ba"/>
+    <rect id="${id}w1" x="-122" y="-150" width="66" height="56" rx="4" fill="url(#glassG)"/><rect id="${id}w2" x="56" y="-150" width="66" height="56" rx="4" fill="url(#glassG)"/>
+    <rect id="${id}win" x="56" y="-150" width="66" height="56" rx="4" fill="#F3D9A8" opacity="0"/>
+    <path d="M-126,-122 L-52,-122 M-89,-150 L-89,-94 M52,-122 L126,-122 M89,-150 L89,-94" stroke="#F7F2E8" stroke-width="3"/></g></g>`; }
+function coin(id, r = 26, lab = true) { return `<g id="${id}"><circle r="${r}" fill="url(#coinG)"/><circle r="${f1(r * .76)}" fill="none" stroke="#B97B3C" stroke-opacity=".6" stroke-width="${f1(r * .07)}"/>
+  ${lab ? `<text y="${f1(r * .36)}" text-anchor="middle" font-size="${f1(r * 1.0)}" font-weight="800" fill="#5A3612">$</text>` : ''}</g>`; }
+function coinEdge(id, w = 60) { return `<g id="${id}"><rect x="${-w / 2}" y="-9" width="${w}" height="18" rx="9" fill="url(#coinG)"/><path d="M${-w / 2 + 6},-2 L${w / 2 - 6},-2" stroke="#B97B3C" stroke-opacity=".6" stroke-width="2"/></g>`; }
+function ticket(id) { return `<g id="${id}"><rect x="-80" y="-48" width="160" height="96" rx="8" fill="#FBF8F4" filter="url(#soft2)"/>
+  <path d="M30,-44 L30,44" stroke="#cfc6ba" stroke-width="3" stroke-dasharray="5 6"/>
+  ${[-52, -18].map(x => `<circle cx="${x}" cy="-14" r="13" fill="#cfc6ba"/>`).join('')}<circle cx="-35" cy="18" r="13" fill="#cfc6ba"/>
+  <g id="${id}win" opacity="0">${[-52, -18].map(x => `<circle cx="${x}" cy="-14" r="13" fill="url(#coinG)"/>`).join('')}<circle cx="-35" cy="18" r="13" fill="url(#coinG)"/></g>
+  <path d="M55,-12 l6,12 l13,2 l-9,9 l2,13 l-12,-6 l-12,6 l2,-13 l-9,-9 l13,-2 Z" fill="#3a332d"/></g>`; }
+function tagLabel(id, text, w = 130) { return `<g id="${id}"><line x1="0" y1="0" x2="0" y2="46" stroke="#3a332d" stroke-width="2.5"/>
+  <g transform="translate(0 46)"><rect x="${-w / 2}" y="0" width="${w}" height="58" rx="10" fill="#FBF8F4" filter="url(#soft2)"/><circle cx="0" cy="11" r="5" fill="#CFC6BA"/>
+  <text class="labd" x="0" y="44" text-anchor="middle">${text}</text></g></g>`; }
+function tagUp(id, text, w = 130) { return `<g id="${id}"><line x1="0" y1="0" x2="0" y2="-44" stroke="#3a332d" stroke-width="2.5"/><circle r="5" fill="#3a332d"/>
+  <g transform="translate(0 -102)"><rect x="${-w / 2}" y="0" width="${w}" height="58" rx="10" fill="#FBF8F4" filter="url(#soft2)"/><circle cx="0" cy="47" r="5" fill="#CFC6BA"/>
+  <text class="labd" x="0" y="36" text-anchor="middle">${text}</text></g></g>`; }
+function magnifier(id, r = 90) { return `<g id="${id}"><line x1="${f1(r * .72)}" y1="${f1(r * .72)}" x2="${f1(r * 1.5)}" y2="${f1(r * 1.5)}" stroke="#3a332d" stroke-width="22" stroke-linecap="round"/>
+  <circle r="${r}" fill="rgba(240,246,250,.28)" stroke="#3a332d" stroke-width="14"/><path d="M${-r * .55},${-r * .2} A${r * .6},${r * .6} 0 0 1 ${-r * .15},${-r * .58}" stroke="#fff" stroke-opacity=".8" stroke-width="8" fill="none" stroke-linecap="round"/></g>`; }
+function envelope(id) { return `<g id="${id}"><rect x="-52" y="-30" width="104" height="60" rx="5" fill="#FBF8F4" stroke="#d6cdc2" stroke-width="2"/><path d="M-52,-28 L0,6 L52,-28" fill="none" stroke="#bdb2a4" stroke-width="3"/></g>`; }
+function sheet(id) { return `<g id="${id}"><rect x="-48" y="-62" width="96" height="124" rx="5" fill="#FBF8F4" stroke="#d6cdc2" stroke-width="2"/>
+  ${[0, 1, 2, 3, 4].map(k => `<line x1="-32" y1="${-38 + k * 18}" x2="${k === 4 ? 6 : 32}" y2="${-38 + k * 18}" stroke="#cfc6ba" stroke-width="5" stroke-linecap="round"/>`).join('')}</g>`; }
+function cloud(id, s = 1) { return `<g id="${id}"><g transform="scale(${s})"><path d="M-80,20 Q-90,-10 -55,-14 Q-48,-44 -10,-40 Q14,-62 44,-38 Q86,-40 82,-4 Q102,16 70,22 Z" fill="#FBF8F4" opacity=".85"/></g></g>`; }
+function bubble(id, inner) { return `<g id="${id}"><circle cx="-46" cy="78" r="9" fill="#FBF8F4" filter="url(#soft2)"/><circle cx="-26" cy="54" r="14" fill="#FBF8F4" filter="url(#soft2)"/>
+  <circle r="58" fill="#FBF8F4" filter="url(#soft)"/>${inner}</g>`; }
+const QMARK = `<text y="26" text-anchor="middle" font-family="Playfair" font-style="italic" font-weight="500" font-size="80" fill="#3a332d">?</text>`;
+IC.eye = `<path d="M-30,0 Q0,-26 30,0 Q0,26 -30,0 Z"/><circle r="9" fill="#3a332d"/>`;
+IC.loop = `<path d="M18,-14 A24,24 0 1 0 22,10"/><path d="M8,-20 L20,-14 L14,-2"/>`;
+function eyeIcon(id) { return `<g id="${id}"><circle r="52" fill="#FBF8F4" filter="url(#soft)"/><g fill="none" stroke="#3a332d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <g id="${id}o"><path d="M-28,0 Q0,-24 28,0 Q0,24 -28,0 Z"/><circle r="8" fill="#3a332d"/></g><path id="${id}c" d="M-28,0 Q0,20 28,0" opacity="0"/></g></g>`; }
+function strike(id, len) { return `<line id="${id}" x1="0" y1="0" x2="0" y2="0" stroke="#221d19" stroke-width="5" stroke-linecap="round" data-len="${len}"/>`; }
+function setStrike(id, x, y, len, p) { A(id, { x1: f1(x), y1: f1(y), x2: f1(x + len * p), y2: f1(y) }); O(id, p > 0 ? 1 : 0); }
+function sofa(id) { return `<g id="${id}"><ellipse cx="0" cy="4" rx="170" ry="12" fill="url(#shG)"/><rect x="-150" y="-150" width="300" height="80" rx="26" fill="#8d857c"/>
+  <rect x="-170" y="-100" width="60" height="96" rx="22" fill="#7d756d"/><rect x="110" y="-100" width="60" height="96" rx="22" fill="#7d756d"/>
+  <rect x="-115" y="-80" width="230" height="56" rx="14" fill="#a39b92"/><rect x="-140" y="-24" width="280" height="22" rx="8" fill="#6b645d"/>
+  <rect x="-150" y="-2" width="14" height="10" fill="#3a332d"/><rect x="136" y="-2" width="14" height="10" fill="#3a332d"/></g>`; }
+function lamp(id) { return `<g id="${id}"><ellipse cx="0" cy="2" rx="50" ry="8" fill="url(#shG)"/><rect x="-36" y="-8" width="72" height="10" rx="5" fill="#3a332d"/><line x1="0" y1="-6" x2="0" y2="-250" stroke="#3a332d" stroke-width="7"/>
+  <ellipse id="${id}g" cx="0" cy="-230" rx="90" ry="70" fill="url(#glowG)"/><path d="M-50,-236 L-30,-300 L30,-300 L50,-236 Z" fill="#E9DCC4"/></g>`; }
+function cabinet(id) { return `<g id="${id}"><ellipse cx="0" cy="4" rx="110" ry="10" fill="url(#shG)"/><rect x="-100" y="-230" width="200" height="230" rx="8" fill="#a39b92"/>
+  <rect x="-88" y="-218" width="176" height="62" rx="5" fill="#b7aea3"/><rect x="-88" y="-146" width="176" height="62" rx="5" fill="#b7aea3"/>
+  <g id="${id}dr"><rect x="-88" y="-74" width="176" height="62" rx="5" fill="#c9c1b6"/><rect x="-24" y="-48" width="48" height="8" rx="4" fill="#6b645d"/>
+   <rect x="-70" y="-96" width="54" height="40" rx="4" fill="#FBF8F4" stroke="#d6cdc2" stroke-width="2"/><rect x="8" y="-90" width="60" height="34" rx="4" fill="#E9DCC4"/></g>
+  ${[-187, -115].map(y => `<rect x="-24" y="${y}" width="48" height="8" rx="4" fill="#6b645d"/>`).join('')}</g>`; }
+function jar(id) { return `<g id="${id}"><rect x="-62" y="-190" width="124" height="28" rx="7" fill="#3a332d"/>
+  <clipPath id="${id}cl"><path d="M-70,-160 L70,-160 Q92,-160 92,-136 L92,-24 Q92,0 70,0 L-70,0 Q-92,0 -92,-24 L-92,-136 Q-92,-160 -70,-160 Z"/></clipPath>
+  <g clip-path="url(#${id}cl)"><rect x="-100" y="-170" width="200" height="180" fill="rgba(251,248,244,.5)"/><g id="${id}fill"></g></g>
+  <path d="M-70,-160 L70,-160 Q92,-160 92,-136 L92,-24 Q92,0 70,0 L-70,0 Q-92,0 -92,-24 L-92,-136 Q-92,-160 -70,-160 Z" fill="none" stroke="#221d19" stroke-width="5"/>
+  <path d="M-56,-138 Q-64,-80 -58,-30" stroke="#fff" stroke-opacity=".7" stroke-width="8" fill="none" stroke-linecap="round"/></g>`; }
+function bee(id) { return `<g id="${id}"><g filter="url(#soft2)">
+  <g id="${id}wa"><ellipse cx="-6" cy="-66" rx="46" ry="62" transform="rotate(-28 -6 -66)" fill="#FBF8F4" fill-opacity=".9" stroke="#221d19" stroke-width="7"/></g>
+  <g id="${id}wb"><ellipse cx="44" cy="-58" rx="40" ry="54" transform="rotate(22 44 -58)" fill="#FBF8F4" fill-opacity=".9" stroke="#221d19" stroke-width="7"/></g>
+  <clipPath id="${id}bc"><ellipse cx="20" cy="10" rx="82" ry="62"/></clipPath><ellipse cx="20" cy="10" rx="82" ry="62" fill="url(#beeG)"/>
+  <g clip-path="url(#${id}bc)" fill="#221d19"><rect x="0" y="-60" width="24" height="140"/><rect x="46" y="-60" width="24" height="140"/><rect x="90" y="-60" width="30" height="140"/></g>
+  <path d="M100 10 L128 2 L102 26 Z" fill="#221d19"/><circle cx="-74" cy="2" r="42" fill="#221d19"/>
+  <path d="M-92 -34 Q-104 -70 -84 -86" fill="none" stroke="#221d19" stroke-width="7" stroke-linecap="round"/></g></g>`; }
+function ground(y, x0 = -60, x1 = 1140) { return `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="6" fill="#cfc6ba"/><rect x="${x0}" y="${y + 6}" width="${x1 - x0}" height="70" fill="url(#gndG)" opacity=".55"/>`; }
+// arm angles for fig(): rotate the arm groups (positive = forward/right for aR)
+function arms(id, l, r) { rot(id + 'aL', l, 38, 86); rot(id + 'aR', r, 82, 86); }
+function legs(id, a = 0) { rot(id + 'lL', a, 52, 160); rot(id + 'lR', -a, 68, 160); }
+// hand position of a figure placed at (x,y) scale s with right arm angle r (degrees)
+function handR(x, y, s, r) { const a = r * Math.PI / 180, vx = 10, vy = 64; return [x + (22 + vx * Math.cos(a) - vy * Math.sin(a)) * s, y + (-159 + vx * Math.sin(a) + vy * Math.cos(a)) * s]; }
+function handL(x, y, s, l) { const a = l * Math.PI / 180, vx = -10, vy = 64; return [x + (-22 + vx * Math.cos(a) - vy * Math.sin(a)) * s, y + (-159 + vx * Math.sin(a) + vy * Math.cos(a)) * s]; }
+const YOU = ['#8d857c', '#7d756d'], THEM = ['#6E7F8E', '#5f6f7d'];
+
+// ================= scenes =================
+const CELL = { A: [0, 0], B: [1, 0], C: [1, 1], D: [2, 1], E: [2, 2], F: [3, 2], G: [3, 1], H: [4, 1], I: [4, 2], J: [5, 2] };
+const ORDER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+const TRT = [[wt(24) - .5, .9], [wt(37) - .55, .95], [wt(51) - .5, .9], [wt(70) - .5, .95], [wt(87) - .55, .9], [wt(103) - .5, .95],
+  [wt(119) - .5, .9], [wt(138) - .5, .95], [wt(157) - .55, .95]];
+const K0 = wt(166) + .45;   // glide from the last scene back into the first (loop)
+const B_ = {}, D_ = {};
+const ZOOM = { A: [1.2, 540, 800], B: [1.15, 540, 800], C: [1.2, 540, 700], D: [1.15, 540, 780], E: [1.1, 540, 725], F: [1.25, 540, 900], H: [1.4, 540, 1060] };
+
+// ---------- A: the street, the neighbor wins ----------
+const AG = 985;
+B_.A = () => {
+  let coins = ''; for (let k = 0; k < 16; k++) coins += coin('aC' + k, 15 + rnd(k) * 9, false);
+  let roll = ''; for (let k = 0; k < 3; k++) roll += coin('aR' + k, 17, false);
+  return `${cloud('aCl0', 1)}${cloud('aCl1', .8)}${cloud('aCl2', .7)}${ground(AG)}
+    <g transform="translate(290 ${AG})">${house('aHy')}</g><g transform="translate(790 ${AG})">${house('aHn')}</g>
+    <line id="aLine" x1="540" y1="${AG}" x2="540" y2="${AG}" stroke="#7a7068" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round"/>
+    ${coins}${roll}
+    <g id="aYouW">${fig('aYou', YOU[0], YOU[1])}</g><g id="aThemW">${fig('aThem', THEM[0], THEM[1])}</g>
+    <g id="aWal"><rect x="-26" y="-18" width="52" height="36" rx="6" fill="#5d5650"/><g id="aWalF"><rect x="-26" y="-18" width="52" height="18" rx="6" fill="#6b645d"/></g></g>
+    <g id="aMoth"><path d="M0,0 L-16,-10 L-12,6 Z M0,0 L16,-10 L12,6 Z" fill="#b7aea3"/><circle r="3" fill="#6b645d"/></g>
+    <g id="aTk">${ticket('aTkt')}</g>${sparkle('aSp')}${sparkle('aSp2')}
+    <g id="aQ">${bubble('aQb', QMARK)}</g>
+    ${leader('aLy', 'YOU.')}${leader('aLn', 'NEIGHBOR.')}`; };
+D_.A = (t) => {
+  const tA = t > 40 ? t - DUR : t;                    // at the very end the street is back in its first-frame state (loop)
+  const s = .86, yx = 300, nx = 780, fy = AG + 40;
+  [0, 1, 2].forEach(k => X('aCl' + k, ((tA * (14 + k * 6) + k * 400) % 1400) - 160, 600 + k * 34, 1));
+  // the neighbor: arm up with the ticket the whole time, little hops of joy after the win
+  const win = prog(tA, wt(3), .35, 'back'), hop = Math.abs(Math.sin(tA * 7)) * 14 * clamp(win) * (1 - prog(tA, wt(14), .6));
+  X('aThemW', nx, fy - hop, s); arms('aThem', 10 - 6 * Math.sin(tA * 2), -165 + Math.sin(tA * 3) * 8); legs('aThem', 0);
+  const [hx, hy] = handR(nx, fy - hop, s, -165 + Math.sin(tA * 3) * 8);
+  X('aTk', hx + 6, hy - 52, .78 + .1 * pulse(tA, wt(3), .5), -8 + Math.sin(tA * 3) * 5);
+  O('aTktwin', clamp(win));
+  setSparkle('aSp', hx + 6, hy - 52, clamp((tA - wt(3)) / .7), 60, 140); setSparkle('aSp2', hx + 6, hy - 52, clamp((tA - wt(5)) / .7), 40, 110);
+  // coins rain on the neighbor's side (already falling at frame 1, heavier after the win)
+  for (let k = 0; k < 16; k++) { const sp = .45 + rnd(k + 3) * .3, ph = (tA * sp + rnd(k)) % 1, on = k < 6 ? 1 : clamp(win);
+    const x = nx - 230 + rnd(k + 9) * 460 + Math.sin(tA * 2 + k) * 14, y = lerp(600, AG - 14, E.in(ph));
+    X('aC' + k, x, y, 1, tA * 90 + k * 40, on * Math.min(1, ph * 8, (1 - ph) * 10)); }
+  // the property line draws on "their money", coins roll to it and bounce back on "not yours"
+  const lp = prog(tA, wt(14) - .1, .6, 'io'); A('aLine', { y2: f1(lerp(AG, 640, lp)), 'stroke-dashoffset': f1(-tA * 20) }); O('aLine', lp > 0 ? 1 : 0);
+  for (let k = 0; k < 3; k++) { const r0 = prog(tA, wt(16) + k * .12, .55, 'out'), back = prog(tA, wt(17) + .05 + k * .1, .5, 'out');
+    const x = lerp(700 + k * 40, 562 + k * 6, r0) + back * 70; X('aR' + k, x, AG - 17, 1, -(x - 700) * 3.3, clamp(r0 * 4)); }
+  // you: arms down, the wallet comes out on "bankrupt" and a moth flies out; a "?" on "impossible"; a shrug on "nothing changed"
+  const sh = pulse(tA, wt(20), 1.1), wl = prog(tA, wt(10) - .2, .4, 'back') * (1 - prog(tA, wt(13) + .3, .4));
+  X('aYouW', yx, fy, s); arms('aYou', 8 + sh * 70 + wl * 40 + Math.sin(tA * 1.7) * 3, -8 - sh * 70 - Math.sin(tA * 1.7) * 3); legs('aYou', 0);
+  rot('aYouh', -6 * pulse(tA, wt(11), 1.2), 60, 40);
+  const [wx, wy] = handL(yx, fy, s, 8 + wl * 40); X('aWal', wx - 8, wy + 6, .9, -10, clamp(wl * 3));
+  const fo = prog(tA, wt(11) - .05, .3, 'back'); X('aWalF', 0, 0, 1, -fo * 110 * clamp(wl * 3));
+  const mp = clamp((tA - wt(11)) / 1.6); X('aMoth', wx - 8 - mp * 120 + Math.sin(mp * 20) * 10, wy - mp * 240, 1 + .3 * Math.abs(Math.sin(tA * 30)), 0, mp > 0 && mp < 1 ? Math.min(1, (1 - mp) * 3) : 0);
+  const q = prog(tA, wt(13) - .1, .4, 'back') * (1 - prog(tA, wt(19), .4));
+  X('aQ', yx + 70, 640 + Math.sin(tA * 2.4) * 6, .5 + .5 * clamp(q), 0, clamp(q * 2));
+  // labels arrive with the words
+  setLeader('aLy', yx, 680, yx, 520, prog(tA, wt(1) - .05, .4), prog(tA, wt(1) - .1, .2), 0, -16);
+  setLeader('aLn', nx, 680, nx, 520, prog(tA, wt(2) - .05, .4), prog(tA, wt(2) - .1, .2), 0, -16);
+};
+
+// ---------- B: your life stayed the same, theirs didn't ----------
+const BG_ = 1000;
+B_.B = () => `${ground(BG_)}<line x1="540" y1="${BG_}" x2="540" y2="640" stroke="#7a7068" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round" id="bLine"/>
+  <g transform="translate(280 ${BG_})">${house('bHy')}</g>
+  <g id="bHnW">${house('bHn', { up: 1, wing: 1 })}</g>
+  <g id="bCar">${car('bc', 'suv', '#6E7F8E')}</g>${sparkle('bSp')}${sparkle('bSp2')}
+  <g id="bLoop">${icon('bLoop_', IC.loop, '')}</g>
+  ${leader('bLy', 'YOU.')}${leader('bLn', 'THEM.')}`;
+D_.B = (t) => {
+  A('bLine', { 'stroke-dashoffset': f1(-t * 20) });
+  const up = prog(t, wt(35) - .1, .7, 'back'), wg = prog(t, wt(36), .7, 'out');
+  X('bHnW', 790 - wg * 40, BG_, 1 + .04 * pulse(t, wt(36), .5));
+  X('bHnup', 0, (1 - up) * 175, 1, 0, up > 0 ? 1 : 0); X('bHnwing', -wg * 0, 0, 1, 0, wg > 0 ? 1 : 0); $('bHnwing').setAttribute('transform', `translate(${f1(-280 + wg * 120)} 0)`);
+  // the new car drives in from the right on "didn't"
+  const cp = prog(t, wt(36) - .2, 1.0, 'out'), cx = lerp(1320, 840, cp);
+  X('bCar', cx, BG_ + 46, .4); spin('bc', -cx * 1.4);
+  setSparkle('bSp', 860, 700, clamp((t - wt(35) - .3) / .7), 40, 110); setSparkle('bSp2', 940, BG_ - 40, clamp((t - wt(36) - .5) / .7), 30, 90);
+  // "stayed the same": a loop arrow over your roof
+  const lo = prog(t, wt(31) - .1, .45, 'back');
+  X('bLoop', 410, 600 + Math.sin(t * 2) * 6, .5 + .5 * clamp(lo), 0, clamp(lo * 2)); rot('bLoop_', 0, 0, 0);
+  $('bLoop_').querySelector('g').setAttribute('transform', `rotate(${f1(-t * 90 * clamp(lo))})`);
+  setLeader('bLy', 280, 690, 280, 500, prog(t, wt(30) - .05, .4), prog(t, wt(30) - .1, .2), 0, -16);
+  setLeader('bLn', 790, 470 + 0, 790, 470, 0, 0);
+  const ln = prog(t, wt(35) - .05, .4); setLeader('bLn', 790, 690, 790, 500, ln, prog(t, wt(35) - .1, .2), 0, -16);
+};
+
+// ---------- C: the research, a neighbourhood from above ----------
+const CX = [140, 300, 460, 620, 780, 940], CYU = 630, CYD = 900, CST = 765, WIN = 2;
+function roofTop(id, w = 120, c = '#8d857c') { const h = w * .78; return `<g id="${id}"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="6" fill="${shade(c, -.12)}" filter="url(#soft2)"/>
+  <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h / 2}" rx="6" fill="${shade(c, .14)}"/><line x1="${-w / 2}" y1="0" x2="${w / 2}" y2="0" stroke="${shade(c, -.35)}" stroke-width="4"/>
+  <rect x="${w * .18}" y="${-h / 2 + 8}" width="16" height="16" rx="2" fill="${shade(c, -.3)}"/></g>`; }
+B_.C = () => {
+  let h = ''; CX.forEach((x, k) => { h += `<g transform="translate(${x} ${CYU})">${roofTop('cU' + k, 118, k === WIN ? '#6E7F8E' : '#a39b92')}</g><g transform="translate(${x} ${CYD})">${roofTop('cD' + k, 118, '#a39b92')}</g>`; });
+  let cars = ''; for (let k = 0; k < 3; k++) cars += `<rect id="cCar${k}" x="-34" y="-17" width="68" height="34" rx="12" fill="${['#5d5650', '#8a7b6b', '#6b645d'][k]}"/>`;
+  let rings = ''; ['u1', 'u3', 'd2'].forEach(r => rings += `<circle id="cR${r}" r="82" fill="none" stroke="#3a332d" stroke-width="4" stroke-dasharray="10 9"/>`);
+  return `<rect x="-60" y="${CST - 52}" width="1200" height="104" fill="#d6cdc2"/><line x1="-60" y1="${CST}" x2="1140" y2="${CST}" stroke="#F3EEE7" stroke-width="6" stroke-dasharray="30 26"/>
+    <ellipse id="cGlow" cx="${CX[WIN]}" cy="${CYU}" rx="120" ry="120" fill="url(#goldGlow)"/>${h}${cars}${rings}
+    <g id="cCoin">${coin('cCoin_', 26)}</g>
+    <g id="cPin"><path d="M0,0 C-30,-34 -30,-70 0,-74 C30,-70 30,-34 0,0 Z" fill="#3a332d"/><circle cy="-48" r="11" fill="#FBF8F4"/></g>
+    ${leader('cLc', 'CANADA.', 'start')}
+    <g id="cMag">${magnifier('cMag_', 92)}</g>`; };
+D_.C = (t) => {
+  for (let k = 0; k < 3; k++) { const x = ((t * (150 + k * 40) + k * 420) % 1400) - 160; X('cCar' + k, x, CST + (k % 2 ? 24 : -24), 1); }
+  // the magnifier slides in, finds the winner, then the houses right next to it
+  const m1 = prog(t, wt(37) - .2, 1.2, 'io'), m2 = prog(t, wt(46), .9, 'io');
+  const mx = lerp(lerp(-120, CX[WIN], m1), CX[WIN] + 80, m2) + Math.sin(t * 2) * 8, my = lerp(lerp(1000, CYU + 10, m1), CYU + 120, m2) + Math.cos(t * 2.3) * 6;
+  X('cMag', mx, my, 1 + .08 * pulse(t, wt(40), .5), -10);
+  const w = prog(t, wt(39) - .1, .5, 'back');
+  $('cGlow').setAttribute('opacity', (clamp(w) * (.7 + .3 * Math.sin(t * 4))).toFixed(2));
+  X('cCoin', CX[WIN], CYU - 6 - 30 * clamp(w) + Math.sin(t * 3) * 4, .4 + .6 * clamp(w), 0, clamp(w * 2));
+  [['u1', CX[1], CYU], ['u3', CX[3], CYU], ['d2', CX[2], CYD]].forEach(([r, x, y], k) => { const p = prog(t, wt(47) + k * .15, .45, 'back');
+    A('cR' + r, { cx: x, cy: y, 'stroke-dashoffset': f1(-t * 30) }); $('cR' + r).setAttribute('transform', `translate(${x} ${y}) scale(${(.6 + .4 * clamp(p)).toFixed(3)}) translate(${-x} ${-y})`); O('cR' + r, clamp(p * 2)); });
+  const pin = prog(t, wt(42) - .15, .5, 'back'); X('cPin', 900, 500 - (1 - clamp(pin)) * 60, 1, 0, clamp(pin * 2));
+  setLeader('cLc', 930, 470, 960, 470, 0, 0);
+  const lc = prog(t, wt(42), .4); setLeader('cLc', 900, 452, 760, 452, lc, clamp(lc * 3), -6, 7);
+  $('cLct').setAttribute('text-anchor', 'end');
+};
+
+// ---------- D: every extra $1,000 -> +2.4% bankruptcies next door ----------
+const DG = 1000;
+B_.D = () => {
+  let st = ''; for (let k = 0; k < 9; k++) st += coinEdge('dS' + k, 70);
+  let sh = ''; for (let k = 0; k < 6; k++) sh += sheet('dP' + k);
+  return `${ground(DG)}<g transform="translate(250 ${DG})">${house('dHw')}</g><g transform="translate(830 ${DG})">${house('dHn')}</g>
+    <path id="dArc" d="M430,850 Q540,700 650,850" fill="none" stroke="#7a7068" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round"/>
+    ${st}${sh}
+    <g id="dCal"><rect x="-70" y="-80" width="140" height="150" rx="12" fill="#FBF8F4" filter="url(#soft)"/><rect x="-70" y="-80" width="140" height="38" rx="12" fill="#3a332d"/>
+     <text class="lab" x="0" y="-54" text-anchor="middle" fill="#FBF8F4" style="fill:#FBF8F4">YEAR</text>
+     <text id="dCal2" x="0" y="44" text-anchor="middle" font-size="72" font-weight="800" fill="#D9772B">2</text>
+     <g id="dCalP"><rect x="-70" y="-42" width="140" height="112" rx="10" fill="#FBF8F4"/><text x="0" y="44" text-anchor="middle" font-size="72" font-weight="800" fill="#D9772B">1</text></g></g>
+    ${leader('dLw', 'WINNER.')}${leader('dLn', 'NEXT DOOR.')}`; };
+D_.D = (t) => {
+  A('dArc', { 'stroke-dashoffset': f1(-t * 30) });
+  // coins stack up beside the winner, one layer per beat ("every extra thousand")
+  for (let k = 0; k < 9; k++) { const s0 = wt(52) + k * .2, p = prog(t, s0, .35, 'in'); const y = DG - 12 - k * 19;
+    X('dS' + k, 450 + (k % 2) * 4, lerp(y - 260, y, p), 1, 0, clamp(p * 5)); }
+  // papers flutter down on the doorstep next door
+  for (let k = 0; k < 6; k++) { const s0 = wt(60) - .2 + k * .32, p = prog(t, s0, .8, 'out');
+    const x = 640 + Math.sin(p * 6 + k) * 30 * (1 - p) + (k % 3) * 6, y = lerp(520, DG - 64 - k * 7, p);
+    X('dP' + k, x, y, .75, (1 - p) * (k % 2 ? 40 : -40) + (k % 3 - 1) * 4, clamp(p * 4)); }
+  // calendar: year 1 tears away to year 2 on "two years"
+  const cl = prog(t, wt(67) - .3, .45, 'back'), tear = prog(t, wt(68), .55, 'in');
+  X('dCal', 540, 560 + Math.sin(t * 2) * 5, .5 + .5 * clamp(cl), 0, clamp(cl * 2));
+  X('dCalP', tear * 40, tear * 260, 1, tear * 35, 1 - tear);
+  setLeader('dLw', 250, 690, 250, 520, prog(t, wt(57) - .1, .4), prog(t, wt(57) - .15, .2), 0, -16);
+  setLeader('dLn', 830, 690, 830, 520, prog(t, wt(61) - .1, .4), prog(t, wt(61) - .15, .2), 0, -16);
+};
+
+// ---------- E: what did they buy? not furniture ----------
+const EG = 1010;
+B_.E = () => `<rect x="70" y="440" width="940" height="${EG - 440}" rx="10" fill="url(#wallG)" filter="url(#soft)"/>
+  <rect x="70" y="${EG - 30}" width="940" height="30" fill="#d6cdc2"/>
+  <rect x="420" y="500" width="240" height="170" rx="8" fill="url(#skyG)" stroke="#bdb2a4" stroke-width="6"/><path d="M540,500 L540,670 M420,585 L660,585" stroke="#bdb2a4" stroke-width="5"/>
+  <g transform="translate(300 ${EG - 30})">${sofa('eSofa')}</g><g id="eLampW">${lamp('eLamp')}</g><g transform="translate(830 ${EG - 30})">${cabinet('eCab')}</g>
+  <g id="eMag">${magnifier('eMag_', 80)}</g>
+  ${leader('eL1', 'FURNITURE.')}${leader('eL2', 'INSIDE.')}${strike('eS1', 220)}${strike('eS2', 150)}`;
+D_.E = (t) => {
+  X('eLampW', 590, EG - 30, 1); $('eLampg').setAttribute('opacity', (.7 + .2 * Math.sin(t * 9) * Math.sin(t * 3.1)).toFixed(2));
+  const m = prog(t, wt(72) - .2, 1.4, 'io'), m2 = prog(t, wt(81), .8, 'io');
+  X('eMag', lerp(lerp(1180, 300, m), 830, m2) + Math.sin(t * 2.2) * 8, lerp(lerp(560, 860, m), 820, m2) + Math.cos(t * 2) * 6, 1, -10);
+  // furniture: labelled, then struck out and greyed
+  const l1 = prog(t, wt(80) - .15, .4), s1 = prog(t, wt(80) + .35, .35, 'io');
+  setLeader('eL1', 300, 840, 300, 540, l1, clamp(l1 * 3), 0, -16); setStrike('eS1', 300 - 110, 517, 220, s1);
+  O('eSofa', 1 - .55 * s1);
+  // hidden inside: the drawer opens, labelled, then struck out
+  const dr = prog(t, wt(82), .5, 'back') * (1 - prog(t, wt(86) + .2, .4));
+  $('eCabdr').setAttribute('transform', `translate(0 ${f1(dr * 18)}) scale(${(1 + dr * .06).toFixed(3)})`);
+  const l2 = prog(t, wt(83) - .1, .4), s2 = prog(t, wt(86) - .05, .35, 'io');
+  setLeader('eL2', 830, 720, 830, 540, l2, clamp(l2 * 3), 0, -16); setStrike('eS2', 830 - 75, 517, 150, s2);
+  O('eCab', 1 - .55 * s2);
+};
+
+// ---------- F: cars, bigger homes, things you can see from the street, borrowed ----------
+const FG = 985;
+B_.F = () => `${ground(FG)}<rect x="-60" y="${FG + 52}" width="1200" height="16" fill="#e2dbd1"/>
+  <g id="fHW">${house('fH', { up: 1, wing: 1 })}</g>
+  <g id="fCar">${car('fc', 'suv', '#6E7F8E')}</g>${sparkle('fSp')}${sparkle('fSp2')}
+  <path id="fS1" fill="none" stroke="#7a7068" stroke-width="4" stroke-dasharray="6 12" stroke-linecap="round"/><path id="fS2" fill="none" stroke="#7a7068" stroke-width="4" stroke-dasharray="6 12" stroke-linecap="round"/>
+  <g id="fWalkW">${fig('fWalk', '#a39b92', '#8d857c')}</g><g id="fEye">${eyeIcon('fEye_')}</g>${sparkle('fSp3')}
+  <g id="fT1">${tagUp('fT1_', 'LOAN.', 130)}</g><g id="fT2">${tagUp('fT2_', 'LOAN.', 130)}</g>`;
+D_.F = (t) => {
+  const c = prog(t, wt(87) - .7, 1.2, 'out'), cx = lerp(-340, 300, c);
+  X('fCar', cx, FG + 40, .48 + .02 * pulse(t, wt(87) + .5, .4)); spin('fc', cx * 1.3);
+  setSparkle('fSp', 300, FG - 70, clamp((t - wt(87) - .45) / .7), 50, 130);
+  // the house grows on "bigger homes": an extra floor rises and a wing slides out
+  const g = prog(t, wt(88) - .15, .8, 'back'), up = prog(t, wt(88), .7, 'back');
+  X('fHW', 650, FG, .95 + .12 * clamp(g)); X('fHup', 0, (1 - up) * 175, 1, 0, up > 0 ? 1 : 0); $('fHwing').setAttribute('transform', `translate(${f1(-270 + clamp(g) * 270 * 0 + clamp(g) * 0 - 270 * (1 - clamp(g)) + 270)} 0)`);
+  O('fHwing', clamp(g * 3)); $('fHwing').setAttribute('transform', `translate(${f1(lerp(-200, 0, clamp(g)))} 0)`);
+  setSparkle('fSp2', 640, 520, clamp((t - wt(89)) / .7), 50, 120);
+  // a passer-by walks along the street and looks: dashed sight lines to the car and the house
+  const wp = prog(t, wt(90) - 1.6, 2.2, 'out'), wx = lerp(1220, 930, wp);
+  X('fWalkW', wx, FG + 70, .78); walk('fWalk', t, 1 - wp * .9);
+  const sl = prog(t, wt(93) - .1, .5, 'io') * (1 - prog(t, wt(99) - .2, .4));
+  const hx = wx - 2, hy = FG + 70 - 205 * .78;
+  O('fS1', 0); const ey = prog(t, wt(93) - .2, .45, 'back') * (1 - prog(t, wt(99) - .2, .4));
+  X('fEye', hx - 10, hy - 110 + Math.sin(t * 3) * 4, .55 + .3 * clamp(ey), 0, clamp(ey * 2)); setSparkle('fSp3', 300, FG - 60, clamp((t - wt(93)) / .7), 40, 110);
+  A('fS2', { d: `M${f1(hx - 20)},${f1(hy - 10)} L${f1(lerp(hx - 20, 640, sl))},${f1(lerp(hy - 10, 720, sl))}`, 'stroke-dashoffset': f1(-t * 30) }); O('fS2', sl > .01 ? 1 : 0);
+  // loan tags swing onto the car and the house on "borrowed"
+  const t1 = prog(t, wt(99) - .1, .5, 'back'), t2 = prog(t, wt(99) + .2, .5, 'back');
+  X('fT1', cx - 30, FG + 40 - 222 * .48, .4 + .6 * clamp(t1), Math.sin(t * 3) * 4 * clamp(t1), clamp(t1 * 2));
+  const hs = .95 + .12 * clamp(g); X('fT2', 650 + 150 * hs, FG - 190 * hs, .4 + .6 * clamp(t2), Math.sin(t * 3 + 1) * 4 * clamp(t2), clamp(t2 * 2));
+};
+
+// ---------- G: your brain measures against the driveway next door ----------
+B_.G = () => `${ground(1070)}<g id="gYouW">${fig('gF', YOU[0], YOU[1])}</g>
+  <g id="gT1"><circle r="16" fill="#FBF8F4" filter="url(#soft2)"/></g><g id="gT2"><circle r="26" fill="#FBF8F4" filter="url(#soft2)"/></g>
+  <g id="gWin"><circle cx="600" cy="680" r="300" fill="#FBF8F4" filter="url(#soft)"/>
+   <clipPath id="gClip"><circle cx="600" cy="680" r="284"/></clipPath><g clip-path="url(#gClip)">
+    <circle cx="600" cy="680" r="284" fill="#F1ECE4"/><rect x="300" y="820" width="600" height="6" fill="#cfc6ba"/><rect x="300" y="826" width="600" height="160" fill="#e2dbd1"/>
+    <g id="gCoin">${coin('gCoin_', 70)}</g><g id="gX"><path d="M-70,-70 L70,70 M70,-70 L-70,70" stroke="#221d19" stroke-width="12" stroke-linecap="round"/></g>
+    <g id="gYou">${car('gy', 'sedan', '#a39b92')}</g><g id="gThem">${car('gt', 'suv', '#6E7F8E')}</g>
+    <g id="gTape"><rect id="gTapeR" x="0" y="-15" width="10" height="30" fill="url(#tapeG)" stroke="#bfa977" stroke-width="2"/><g id="gTicks"></g></g>
+    <g id="gCase"><rect x="-40" y="-40" width="80" height="80" rx="18" fill="#3a332d"/><circle r="19" fill="#6b645d"/></g>
+   </g></g>`;
+D_.G = (t) => {
+  X('gYouW', 190, 1100, 1.1); arms('gF', 8 + Math.sin(t * 1.6) * 3, -10 - Math.sin(t * 1.6) * 3); legs('gF', 0); rot('gFh', -10 * prog(t, wt(104), .5), 60, 40);
+  const b1 = prog(t, wt(103), .35, 'back'), b2 = prog(t, wt(103) + .15, .35, 'back');
+  X('gT1', 250, 820 + Math.sin(t * 3) * 4, clamp(b1), 0, clamp(b1 * 2)); X('gT2', 300, 760 + Math.sin(t * 3 + 1) * 4, clamp(b2), 0, clamp(b2 * 2));
+  const op = prog(t, wt(104), .6, 'back'); $('gWin').setAttribute('transform', `translate(600 680) scale(${(.2 + .8 * clamp(op)).toFixed(3)}) translate(-600 -680)`); O('gWin', clamp(op * 3));
+  // a dollar coin floats in, gets crossed out on "dollars" and drops away
+  const ci = prog(t, wt(106) - .2, .5, 'back'), cx = prog(t, wt(110) - .1, .3, 'back'), cd = prog(t, wt(111) - .3, .7, 'in');
+  X('gCoin', 600, 650 + Math.sin(t * 2.5) * 8 + cd * 420, .5 + .5 * clamp(ci), Math.sin(t * 2) * 8, clamp(ci * 2)); X('gX', 600, 650 + Math.sin(t * 2.5) * 8 + cd * 420, clamp(cx), 0, clamp(cx * 2));
+  // two driveways: your car and theirs, then a tape measure runs from yours to theirs
+  const cars = prog(t, wt(111) - .1, .6, 'out');
+  X('gYou', lerp(220, 470, cars), 820, .36); spin('gy', t * 200 * (1 - cars)); X('gThem', lerp(980, 735, cars), 820, .4); spin('gt', -t * 200 * (1 - cars));
+  const tp = prog(t, wt(114) - .1, 1.1, 'io'), x0 = 515, x1 = 710, L = (x1 - x0) * tp;
+  X('gCase', x0 - 34, 700, clamp(prog(t, wt(113) - .2, .4, 'back')), tp * -200, clamp(prog(t, wt(113) - .2, .3) * 2));
+  X('gTape', x0, 700 + Math.sin(tp * Math.PI) * -8, 1, 0, tp > 0 ? 1 : 0); A('gTapeR', { width: f1(Math.max(2, L)) });
+  let tk = ''; for (let k = 0; k * 20 < L; k++) tk += `<line x1="${k * 20}" y1="-15" x2="${k * 20}" y2="${k % 5 ? -4 : 5}" stroke="#8a7b5a" stroke-width="2.5"/>`; $('gTicks').innerHTML = tk;
+};
+
+// ---------- H: they went broke trying to look as lucky as the neighbor ----------
+const HG = 1000;
+B_.H = () => {
+  let env = ''; for (let k = 0; k < 7; k++) env += envelope('hE' + k);
+  return `${ground(HG)}${env}<g id="hCw">${car('hcw', 'suv', '#6E7F8E')}</g><g id="hCn">${car('hcn', 'suv', '#8a7b6b')}</g>
+    <g id="hWinW">${fig('hWin', THEM[0], THEM[1])}</g><g id="hNbW">${fig('hNb', YOU[0], YOU[1])}</g>
+    <g id="hKw"><circle r="12" fill="none" stroke="#3a332d" stroke-width="5"/><rect x="8" y="-5" width="30" height="10" rx="3" fill="url(#metalG)"/></g>
+    <g id="hKn"><circle r="12" fill="none" stroke="#3a332d" stroke-width="5"/><rect x="8" y="-5" width="30" height="10" rx="3" fill="url(#metalG)"/></g>
+    ${sparkle('hSp')}
+    <g id="hTh">${bubble('hThb', coin('hThc', 30))}</g><g id="hThX"><path d="M-30,-30 L30,30 M30,-30 L-30,30" stroke="#221d19" stroke-width="8" stroke-linecap="round"/></g>
+    <g id="hTag">${tagUp('hTag_', 'LOAN.', 130)}</g>`; };
+D_.H = (t) => {
+  X('hCw', 385, HG + 30, .42); spin('hcw', 0); X('hCn', 790, HG + 30, .42); spin('hcn', 0);
+  const s = .82, wa = prog(t, wt(132) - .2, .45, 'back'), na = prog(t, wt(134) - .05, .45, 'back');
+  X('hWinW', 230, HG + 40, s); arms('hWin', 6 + Math.sin(t * 2) * 3, lerp(-10, -160, clamp(wa)) + Math.sin(t * 3) * 6 * clamp(wa)); legs('hWin', 0);
+  X('hNbW', 600, HG + 40, s); arms('hNb', 6 + Math.sin(t * 2 + 1) * 3, lerp(-10, -160, clamp(na)) + Math.sin(t * 3 + .5) * 6 * clamp(na)); legs('hNb', 0);
+  const [kx, ky] = handR(230, HG + 40, s, lerp(-10, -160, clamp(wa)) + Math.sin(t * 3) * 6 * clamp(wa)); X('hKw', kx + 8, ky - 14, 1, t * 60, 1);
+  const [nx2, ny2] = handR(600, HG + 40, s, lerp(-10, -160, clamp(na)) + Math.sin(t * 3 + .5) * 6 * clamp(na)); X('hKn', nx2 + 8, ny2 - 14, 1, t * 60, 1);
+  setSparkle('hSp', kx + 20, ky - 20, clamp((t - wt(134)) / .7), 30, 80);
+  // bills pile up behind the neighbor, then topple on "went broke"
+  const fall = prog(t, wt(129) - .1, .9, 'in');
+  for (let k = 0; k < 7; k++) { const p = prog(t, wt(119) - .2 + k * .3, .45, 'out'); const by = HG - 30 - k * 46;
+    const fx = 868 + fall * (k * 26 + 30) * 1.6, fy = by + fall * (HG - 30 - by) * 1.0, r = fall * (k % 2 ? 70 : -50) * (k / 6);
+    X('hE' + k, fx + Math.sin(t * 2 + k) * 2, lerp(by - 110, fy, p), .9, r + (k % 2 ? 4 : -4), clamp(p * 3)); }
+  // "trying to get rich": a coin thought, struck out
+  const th = prog(t, wt(124), .45, 'back') * (1 - prog(t, wt(127), .45)), tx = prog(t, wt(126) + .05, .3, 'back');
+  X('hTh', 690, 700 + Math.sin(t * 2.4) * 5, .5 + .5 * clamp(th), 0, clamp(th * 2)); X('hThX', 690, 700 + Math.sin(t * 2.4) * 5, clamp(tx), 0, clamp(tx * 2) * (th > .02 ? 1 : 0));
+  const tg = prog(t, wt(128) - .2, .5, 'back');
+  X('hTag', 715, HG + 30 - 222 * .42, .4 + .6 * clamp(tg), Math.sin(t * 3) * 4 * clamp(tg), clamp(tg * 2));
+};
+
+// ---------- I: would I still want this if nobody could see it? ----------
+const IG = 1000, EYES = [[560, 540], [750, 500], [930, 560], [965, 740], [480, 720]];
+B_.I = () => `${ground(IG)}<ellipse cx="740" cy="${IG}" rx="250" ry="24" fill="#e2dbd1"/>
+  <path id="iSpot" d="M680,400 L840,400 L1010,${IG} L470,${IG} Z" fill="url(#spotG)"/>
+  <g id="iCar">${car('ic', 'suv', '#6E7F8E')}</g>
+  <g id="iTag">${tagUp('iTag_', '?', 90)}</g>
+  <g id="iYouW">${fig('iYou', YOU[0], YOU[1])}</g>
+  <g id="iQ">${bubble('iQb', QMARK)}</g>
+  ${EYES.map((e, k) => eyeIcon('iE' + k)).join('')}`;
+D_.I = (t) => {
+  X('iCar', 760, IG - 6, .66 + .01 * Math.sin(t * 2)); spin('ic', 0);
+  X('iTag', 700, IG - 6 - 222 * .66, 1, Math.sin(t * 3.1) * 5);
+  const s = 1.05; X('iYouW', 210, IG + 40, s); arms('iYou', 8 + Math.sin(t * 1.6) * 3, -20 - 18 * pulse(t, wt(144), 1.2)); legs('iYou', 0);
+  rot('iYouh', -8 * prog(t, wt(147), .5) + 8 * prog(t, wt(156), .5), 60, 40);
+  const q = prog(t, wt(144) - .1, .45, 'back'); X('iQ', 310, 600 + Math.sin(t * 2.4) * 6, .5 + .5 * clamp(q), 0, clamp(q * 2));
+  // eyes open around the car, then close one by one on "nobody could see it"
+  EYES.forEach(([x, y], k) => { const o = prog(t, wt(148) + k * .17, .4, 'back'), c = prog(t, wt(153) + k * .16, .25, 'io'), f = prog(t, wt(156) + .2 + k * .06, .4);
+    X('iE' + k, x + Math.sin(t * 2 + k) * 5, y + Math.cos(t * 2.2 + k) * 5, (.5 + .5 * clamp(o)) * (1 - .15 * f), 0, clamp(o * 2) * (1 - f));
+    $('iE' + k + 'o').setAttribute('opacity', (1 - c).toFixed(2)); $('iE' + k + 'c').setAttribute('opacity', c.toFixed(2)); });
+  O('iSpot', .9 - .7 * prog(t, wt(153), 1.2));
+};
+
+// ---------- J: rich is what people see, wealthy is what they don't ----------
+const JG = 735;
+B_.J = () => {
+  let jc = ''; for (let k = 0; k < 14; k++) jc += `<g id="jc${k}" opacity="0">${coin('jcc' + k, 22, false)}</g>`;
+  let sp = ''; for (let k = 0; k < 4; k++) sp += sparkle('jSp' + k);
+  return `<rect x="-60" y="${JG}" width="1200" height="700" fill="url(#soilG)"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => `<ellipse cx="${60 + k * 120 + (k % 2) * 30}" cy="${JG + 90 + (k % 3) * 90}" rx="${10 + (k % 3) * 5}" ry="7" fill="#c3b5a3"/>`).join('')}
+    <rect x="-60" y="${JG - 6}" width="1200" height="8" fill="#cfc6ba"/>
+    <g transform="translate(280 ${JG})">${house('jHy')}</g><g id="jHnW">${house('jHn', { up: 1, wing: 1 })}</g><g id="jCar">${car('jc', 'suv', '#6E7F8E')}</g>
+    ${sp}
+    <path d="M180,${JG + 70} Q180,${JG + 60} 200,${JG + 60} L380,${JG + 60} Q400,${JG + 60} 400,${JG + 80} L400,${JG + 330} Q400,${JG + 350} 380,${JG + 350} L200,${JG + 350} Q180,${JG + 350} 180,${JG + 330} Z" fill="#b9aa97" opacity=".45"/>
+    <g transform="translate(290 ${JG + 330})">${jar('jJar')}</g>
+    <g id="jJarCoins">${jc}</g>
+    <g id="jBee">${bee('jB')}</g>
+    ${leader('jL1', 'SEEN.')}${leader('jL2', 'UNSEEN.', 'start')}`; };
+D_.J = (t) => {
+  X('jHnW', 790, JG, .82); $('jHnup').setAttribute('transform', 'translate(0 0)'); $('jHnwing').setAttribute('transform', 'translate(0 0)');
+  X('jCar', 690, JG + 30, .4); spin('jc', 0);
+  for (let k = 0; k < 4; k++) { const ph = ((t - wt(159)) * .9 + k * .27) % 1; const on = t > wt(159) - .2;
+    setSparkle('jSp' + k, [700, 880, 650, 940][k], [520, 470, 700, 640][k], on ? ph : 0, 18, 46); }
+  // coins drop into the hidden jar under your house
+  for (let k = 0; k < 14; k++) { const s0 = wt(162) - .4 + k * .11, p = prog(t, s0, .45, 'in'), row = Math.floor(k / 4), col = k % 4;
+    const y1 = JG + 330 - 22 - row * 26, x1 = 290 - 54 + col * 36 + (row % 2) * 14; const g = $('jc' + k);
+    g.setAttribute('opacity', p > 0 ? 1 : 0); g.setAttribute('transform', `translate(${f1(x1)} ${f1(lerp(JG + 60, y1, p))})`); }
+  // the bee (cameo) carries a coin in and drops it into the jar, then flies off
+  const bi = prog(t, wt(162) - .3, 1.0, 'io'), bo = prog(t, wt(166) - .1, .9, 'in');
+  const bx = lerp(lerp(-140, 430, bi), 1200, bo), by = lerp(lerp(JG + 120, JG + 150, bi), JG + 40, bo) + Math.sin(t * 6) * 8;
+  X('jBee', bx, by, .34, -8 + Math.sin(t * 4) * 4, bi > 0 && bo < 1 ? 1 : 0);
+  const fl = Math.sin(t * 60) * 12; $('jBwa').setAttribute('transform', `rotate(${f1(fl)} -6 -66)`); $('jBwb').setAttribute('transform', `rotate(${f1(-fl)} 44 -58)`);
+  setLeader('jL1', 790, 470, 790, 470, 0, 0);
+  const l1 = prog(t, wt(160) - .1, .4); setLeader('jL1', 790, 485, 790, 440, l1, clamp(l1 * 3), 0, -16);
+  const l2 = prog(t, wt(162) + .1, .4); setLeader('jL2', 400, JG + 200, 470, JG + 200, l2, clamp(l2 * 3), 14, 7);
+};
+
+// ================= text =================
+function L(i0, i1, fix = {}) { const ws = []; for (let i = i0; i <= i1; i++) { const w = i in fix ? fix[i] : W[i].w; if (w) ws.push([w, wt(i)]); } return [wt(i0), ws]; }
+const TOPS = [L(0, 4), L(6, 10), L(12, 12), L(14, 16), L(19, 22), L(24, 28), L(30, 33), L(35, 35), L(37, 39), L(41, 47), L(51, 53), L(56, 59),
+  L(60, 63, { 60: 'Bankruptcies' }), L(67, 67), L(70, 74), L(75, 77), L(79, 79, { 79: 'Not' }), L(81, 85), L(87, 87, { 87: 'Cars,' }), L(90, 95), L(97, 98),
+  L(103, 104), L(106, 109), L(111, 115), L(119, 124), L(127, 133), L(138, 144), L(147, 152), L(157, 160), L(162, 165)];
+const B = (parts, extra = {}) => Object.assign({ t: parts[0][2], parts }, extra);
+const P = (txt, i, cls = '') => [txt, cls, wt(i)];
+const BIGS = [B([P('lottery.', 5)]), B([P('bankrupt.', 11)]), B([P('impossible.', 13)]), B([P('not', 17), P(' yours.', 18)]), B([P('life.', 23)]),
+  B([P('problem.', 29)]), B([P('same.', 34)]), B([P('didn\u2019t.', 36)]), B([P('winners', 40)]), B([P('next', 48), P(' to them.', 49)]),
+  B([P('$1,000', 54, 'o')]), B([P('+2.4%', 64, 'o')]), B([P('two', 68), P(' years.', 69)]), B([P('bought.', 78)]), B([P('furniture.', 80)]),
+  B([P('house.', 86)]), B([P('bigger', 88), P(' homes.', 89)]), B([P('street.', 96)]), B([P('borrowed.', 99)]), B([P('brain', 105)]), B([P('dollars.', 110)]),
+  B([P('driveway.', 116)]), B([P('get', 125), P(' rich.', 126)]), B([P('lucky.', 134)]), B([P('one', 145), P(' question.', 146)]),
+  B([P('nobody', 153), P(' could see it?', 154)]), B([P('see.', 161)]), B([P('don\u2019t.', 166)], { end: K0 + .2 })];
+BIGS.forEach((b, i) => { if (b.end) return; const nb = BIGS[i + 1] ? BIGS[i + 1].t : 999;
+  const nt = (TOPS.find(l => l[0] > b.t + 0.05) || [999])[0]; b.end = Math.min(nb, nt); });
+const TOPEND = K0 + .2;
+TOPS.forEach((l, i) => { const d = document.createElement('div'); d.className = 'topline'; d.id = 'top' + i;
+  l[1].forEach(w => { const s = document.createElement('span'); s.textContent = w[0]; d.appendChild(s); }); $('tops').appendChild(d); });
+BIGS.forEach((b, i) => { const d = document.createElement('div'); d.className = 'big'; d.id = 'big' + i;
+  const inner = document.createElement('span'); inner.className = 'inner';
+  b.parts.forEach(p => { const s = document.createElement('span'); s.textContent = p[0]; s.className = p[1]; inner.appendChild(s); });
+  d.appendChild(inner); $('bigs').appendChild(d); });
+function fitBigs() { document.querySelectorAll('.big .inner').forEach(n => { const w = n.getBoundingClientRect().width;
+  if (w > 950) n.parentElement.style.fontSize = Math.floor(178 * 950 / w) + 'px'; }); }
+
+// bottom counter: only real numbers from the study
+const CNT = [
+  { a: wt(51) - .1, b: wt(60) - .3, label: 'EVERY EXTRA PRIZE', v0: 0, v1: 1000, r0: wt(53), r1: wt(55), fmt: v => '$' + Math.round(v).toLocaleString('en-US') },
+  { a: wt(60) - .1, b: TRT[3][0] + .1, label: 'BANKRUPTCIES NEXT DOOR', v0: 0, v1: 2.4, r0: wt(64) - .1, r1: wt(66) + .2, fmt: v => '+' + v.toFixed(1) + '%' },
+];
+
+// ================= camera (one continuous world) =================
+const ctr = n => [CELL[n][0] * 1080 + 540, CELL[n][1] * 1350 + 675];
+const HOLDS = ORDER.map((n, i) => [i ? TRT[i - 1][0] + TRT[i - 1][1] : 0, i < ORDER.length - 1 ? TRT[i][0] : K0]);
+function holdState(i, t) { const [a, b] = HOLDS[i], p = clamp((t - a) / (b - a)), c = ctr(ORDER[i]);
+  let dx = 0, dy = 0; if (i < ORDER.length - 1) { const n = ctr(ORDER[i + 1]); const L0 = Math.hypot(n[0] - c[0], n[1] - c[1]); dx = (n[0] - c[0]) / L0; dy = (n[1] - c[1]) / L0; }
+  return { x: c[0] + dx * 34 * p, y: c[1] + dy * 34 * p, z: 1 + .035 * p }; }
+function camAt(t) {
+  if (t >= K0) { // pull back from the last scene and fly home to the first frame (the video loops)
+    const j = holdState(ORDER.length - 1, K0), a = { x: 540, y: 675, z: 1 }, p = E.io(clamp((t - K0) / (DUR - K0)));
+    const zm = Math.exp(lerp(Math.log(j.z), Math.log(1), p)) * (1 - .55 * Math.sin(p * Math.PI));
+    return { x: lerp(j.x, a.x, p), y: lerp(j.y, a.y, p), z: zm, blur: Math.sin(p * Math.PI) * 3 }; }
+  for (let i = 0; i < ORDER.length; i++) { const [a, b] = HOLDS[i]; if (t <= b) {
+      if (t >= a || i === 0) return Object.assign(holdState(i, Math.max(t, a)), { blur: 0 });
+      const T = TRT[i - 1], p = E.io(clamp((t - T[0]) / T[1])), s0 = holdState(i - 1, T[0]), s1 = holdState(i, a);
+      return { x: lerp(s0.x, s1.x, p), y: lerp(s0.y, s1.y, p), z: lerp(s0.z, s1.z, p) * (1 - .06 * Math.sin(p * Math.PI)), blur: Math.sin(p * Math.PI) * 5 }; } }
+  return holdState(ORDER.length - 1, t);
+}
+
+// ================= build =================
+const CELLS = {};
+function build() {
+  ORDER.forEach(n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('class', 'cell'); s.id = 'cell' + n;
+    s.style.left = CELL[n][0] * 1080 + 'px'; s.style.top = CELL[n][1] * 1350 + 'px'; s.setAttribute('width', 1080); s.setAttribute('height', 1350);
+    s.innerHTML = `<clipPath id="clip${n}"><rect x="0" y="0" width="1080" height="1350"/></clipPath><g clip-path="url(#clip${n})"><g transform="${ZOOM[n] ? `translate(${ZOOM[n][1]} ${ZOOM[n][2]}) scale(${ZOOM[n][0]}) translate(${-ZOOM[n][1]} ${-ZOOM[n][2]})` : ''}">${B_[n]()}</g></g>`; $('world').appendChild(s); CELLS[n] = s; });
+  $('gdefs').innerHTML = DEFS.join('');
+}
+build();
+
+// ================= render =================
+function seek(t) {
+  t = clamp(t, 0, DUR);
+  $('turb').setAttribute('seed', String(1 + Math.floor(t * 24) % 50));
+  const cam = camAt(t);
+  $('world').style.transform = `translate(540px, 675px) scale(${cam.z.toFixed(5)}) translate(${(-cam.x).toFixed(2)}px, ${(-cam.y).toFixed(2)}px)`;
+  $('world').style.filter = cam.blur > .3 ? `blur(${cam.blur.toFixed(2)}px)` : 'none';
+  const vx0 = cam.x - 540 / cam.z, vx1 = cam.x + 540 / cam.z, vy0 = cam.y - 675 / cam.z, vy1 = cam.y + 675 / cam.z;
+  ORDER.forEach(n => { const x0 = CELL[n][0] * 1080, y0 = CELL[n][1] * 1350, m = 60;
+    const vis = x0 + 1080 + m > vx0 && x0 - m < vx1 && y0 + 1350 + m > vy0 && y0 - m < vy1;
+    CELLS[n].style.display = vis ? 'block' : 'none'; if (vis) D_[n](t); });
+
+  // text
+  TOPS.forEach((l, i) => { const el = $('top' + i), nxt = TOPS[i + 1] ? TOPS[i + 1][0] : TOPEND;
+    const outP = prog(t, nxt - 0.02, 0.22); const vis = t >= l[0] - 0.08 && outP < 1; el.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+    el.style.opacity = 1 - outP; el.style.filter = outP > 0 ? `blur(${(outP * 10).toFixed(1)}px)` : 'none'; el.style.transform = `translateY(${(-outP * 12).toFixed(1)}px)`;
+    [...el.children].forEach((s, k) => { const p = prog(t, l[1][k][1] - 0.06, 0.3);
+      s.style.opacity = p; s.style.filter = p < 1 ? `blur(${((1 - p) * 12).toFixed(1)}px)` : 'none'; s.style.transform = `translateY(${((1 - p) * 10).toFixed(1)}px)`; }); });
+  BIGS.forEach((b, i) => { const el = $('big' + i); const outP = prog(t, b.end - 0.02, 0.2);
+    const vis = t >= b.parts[0][2] - 0.08 && outP < 1; el.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+    el.style.opacity = 1 - outP; el.style.filter = outP > 0 ? `blur(${(outP * 18).toFixed(1)}px)` : 'none';
+    el.querySelectorAll('.inner > span').forEach((s, k) => { const p = prog(t, b.parts[k][2] - 0.08, 0.34);
+      s.style.opacity = p; s.style.filter = p < 1 ? `blur(${((1 - p) * 22).toFixed(1)}px)` : 'none';
+      s.style.transform = `translateY(${((1 - p) * 18).toFixed(1)}px) scale(${(1.06 - .06 * p).toFixed(3)})`; }); });
+  // bottom counter
+  const c = CNT.find(c => t >= c.a && t <= c.b + .35);
+  if (!c) { $('bottom').style.visibility = 'hidden'; }
+  else { const io = prog(t, c.a, .35) * (1 - prog(t, c.b, .35)); $('bottom').style.visibility = 'visible'; $('bottom').style.opacity = io;
+    $('bottom').style.filter = io < 1 ? `blur(${((1 - io) * 10).toFixed(1)}px)` : 'none';
+    $('blabel').textContent = c.label; const rp = prog(t, c.r0, c.r1 - c.r0, 'io'); $('bnum').textContent = c.fmt(lerp(c.v0, c.v1, rp));
+    const mv = rp > 0 && rp < 1 ? Math.sin(rp * Math.PI) : 0; $('bnum').style.filter = mv > .05 ? `blur(${(mv * 2).toFixed(1)}px)` : 'none';
+    $('bnum').style.transform = `translateY(${(mv * -4).toFixed(1)}px)`; }
+}
+window.seek = seek; window.DUR = DUR;
+window.ready = false; document.fonts.ready.then(() => { fitBigs(); seek(0); window.ready = true; });
+</script>
+</body>
+</html>
