@@ -32,6 +32,11 @@ Logic over statistics; any number used must still be true or framed as an exampl
 "I can do a better one" afterwards: when the person picks a topic or asks for a script, give the best, final
 version straight away, fitted to what they asked.
 
+**The bee is in every video (the person's rule, Dec 2026).** The bee is the channel's recurring character.
+It must appear at least once in every video, flying around (for example across the ending, or drifting through a
+scene), with **no sound effect**. Keep it small, keep it clear of all text, and check it in the storyboard stills.
+(The `entry-fee/` video went out without it; the person said that one is fine.)
+
 ## The workflow (always in this order)
 
 1. **Ideas.** When asked, propose topics (5, or as many as the person asks for) and recommend one. Each topic needs a hook, a breakdown, a twist and a one-line payoff.
