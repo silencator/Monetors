@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>A bad first year is the entry fee</title>
+<style>
+@font-face { font-family: "Playfair"; font-style: italic; font-weight: 500; src: url("assets/fonts/playfair-display-latin-500-italic.woff2") format("woff2"); }
+:root { --ink:#221d19; --soft:#3a332d; --muted:#7a7068; --orange:#D9772B; --grey:#a39b92; --paper:#FBF8F4; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1350px; overflow: hidden; background: #000; }
+#stage { position: absolute; inset: 0; overflow: hidden; font-family: "Inter", sans-serif; color: var(--ink);
+  background: radial-gradient(ellipse 72% 62% at 50% 50%, #EEE9E2 0%, #E8E2DA 45%, #DAD2C8 80%, #CFC6BA 100%); }
+#grain { position: absolute; inset: 0; opacity: .07; mix-blend-mode: multiply; pointer-events: none; }
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 50% 52%, rgba(0,0,0,0) 45%, rgba(30,20,12,.16) 100%); }
+.scene { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; transform-origin: 540px 760px; display: none; }
+.a { position: absolute; left: 0; top: 0; }
+svg.full { position: absolute; left: 0; top: 0; width: 1080px; height: 1350px; overflow: visible; }
+
+.topline { position: absolute; left: 30px; right: 30px; top: 92px; text-align: center; font-size: 46px; font-weight: 500; letter-spacing: -0.015em; color: var(--soft); white-space: nowrap; }
+.topline span { display: inline-block; margin: 0 .12em; }
+.big { position: absolute; left: 0; right: 0; top: 148px; height: 220px; display: flex; align-items: center; justify-content: center;
+  font-family: "Playfair"; font-style: italic; font-weight: 500; font-size: 178px; letter-spacing: -0.02em; white-space: pre; line-height: 1; }
+.big span { display: inline-block; }
+.big .o { color: var(--orange); }
+
+.klab { font-size: 17px; font-weight: 700; letter-spacing: .32em; color: var(--muted); white-space: nowrap; }
+.cap { position: absolute; width: 400px; margin-left: -200px; text-align: center; }
+.icon { position: absolute; width: 220px; margin-left: -110px; text-align: center; }
+.icon .c { width: 104px; height: 104px; margin: 0 auto; border-radius: 50%; background: var(--paper); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 26px rgba(70,50,30,.14), 0 2px 4px rgba(70,50,30,.08); }
+.icon svg { width: 54px; height: 54px; }
+.icon .t { margin-top: 14px; }
+
+/* receipt */
+.rc { position: absolute; background: var(--paper); box-shadow: 0 14px 30px rgba(70,50,30,.16); overflow: hidden; }
+.rc .in { position: absolute; left: 0; top: 0; width: 100%; }
+.rrow { position: absolute; left: 34px; right: 34px; display: flex; align-items: baseline; font-size: 21px; font-weight: 700; letter-spacing: .14em; color: var(--soft); white-space: nowrap; }
+.rrow .dots { flex: 1; margin: 0 12px; border-bottom: 3px dotted #CFC6BA; transform: translateY(-5px); }
+.rrow .n { color: var(--orange); font-weight: 800; letter-spacing: 0; font-size: 24px; }
+.rsep { position: absolute; left: 34px; right: 34px; border-top: 3px dashed #D8CFC4; }
+
+/* bottom counter */
+#bottom { position: absolute; left: 0; right: 0; top: 1142px; text-align: center; }
+#blabel { font-size: 17px; font-weight: 600; letter-spacing: .32em; color: var(--muted); }
+#bnum { font-size: 84px; font-weight: 800; letter-spacing: -0.03em; margin-top: 8px; font-variant-numeric: tabular-nums; color: var(--orange); }
+#bnum small { font-size: 46px; font-weight: 800; margin-left: 6px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+ <!-- ===== S1: watering a pot, the calendar flips, nothing grows ===== -->
+ <div class="scene" id="s1">
+  <svg class="full" id="s1svg">
+   <line x1="70" y1="1002" x2="1010" y2="1002" stroke="#b9afa3" stroke-width="3" stroke-linecap="round"/>
+   <ellipse cx="500" cy="1004" rx="150" ry="14" fill="rgba(60,40,25,.16)"/>
+   <g id="cal">
+     <rect x="110" y="560" width="230" height="250" rx="20" fill="#FBF8F4" style="filter:drop-shadow(0 14px 24px rgba(70,50,30,.16))"/>
+     <rect x="110" y="560" width="230" height="64" rx="20" fill="#3a332d"/><rect x="110" y="600" width="230" height="24" fill="#3a332d"/>
+     <circle cx="160" cy="560" r="9" fill="#a39b92"/><circle cx="290" cy="560" r="9" fill="#a39b92"/>
+     <text x="225" y="603" text-anchor="middle" font-family="Inter" font-weight="700" font-size="20" letter-spacing="6" fill="#EDE5DA">YEAR 1</text>
+     <g id="calPage"><rect x="122" y="636" width="206" height="162" rx="10" fill="#FBF8F4"/>
+       <text id="calTxt" x="225" y="742" text-anchor="middle" font-family="Inter" font-weight="800" font-size="64" letter-spacing="-1" fill="#221d19">JAN</text></g>
+   </g>
+   <g id="pot">
+     <path d="M418 872 L582 872 L560 1000 L440 1000 Z" fill="#C9B9A6"/>
+     <path d="M418 872 L582 872 L578 896 L422 896 Z" fill="#B5A491"/>
+     <rect x="404" y="848" width="192" height="30" rx="8" fill="#D6C7B5"/>
+     <ellipse cx="500" cy="852" rx="84" ry="9" fill="#5a4a3c"/>
+     <g id="seed"><path d="M500 850 q-3 -14 0 -22" stroke="#3a332d" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="493" cy="830" rx="7" ry="4" fill="#3a332d" transform="rotate(-30 493 830)"/></g>
+   </g>
+   <g id="drops"></g>
+   <g id="snail"><ellipse cx="0" cy="-4" rx="30" ry="6" fill="#3a332d"/><circle cx="-4" cy="-20" r="17" fill="#B5A491"/><path d="M-4 -20 m-9 0 a9 9 0 1 1 9 9" stroke="#8a7a68" stroke-width="3" fill="none"/>
+     <path d="M24 -8 L30 -26 M28 -8 L38 -24" stroke="#3a332d" stroke-width="3" stroke-linecap="round"/></g>
+   <g id="f1"></g>
+   <g id="can"><path d="M-30 -22 h56 v40 h-56 z" fill="#7a7068" rx="6"/><path d="M26 -14 L74 -44 L78 -38 L30 0 Z" fill="#7a7068"/><path d="M-30 -18 q-26 6 -6 30" stroke="#7a7068" stroke-width="7" fill="none"/></g>
+   <g id="bub1"><ellipse cx="830" cy="590" rx="78" ry="62" fill="#FBF8F4" style="filter:drop-shadow(0 10px 20px rgba(70,50,30,.16))"/>
+     <circle cx="806" cy="668" r="12" fill="#FBF8F4"/><circle cx="796" cy="694" r="7" fill="#FBF8F4"/>
+     <path id="bubX1" d="M806 566 L854 614" stroke="#221d19" stroke-width="9" stroke-linecap="round"/><path id="bubX2" d="M854 566 L806 614" stroke="#221d19" stroke-width="9" stroke-linecap="round"/></g>
+  </svg>
+  <div class="klab cap" id="potLab" style="left:500px;top:1030px">YOUR FIRST YEAR.</div>
+ </div>
+
+ <!-- ===== S2: no sales, no views, no money ===== -->
+ <div class="scene" id="s2">
+  <svg class="full">
+   <g id="reg"><ellipse cx="0" cy="168" rx="120" ry="12" fill="rgba(60,40,25,.15)"/>
+     <rect x="-58" y="-92" width="116" height="62" rx="10" fill="#3a332d"/><rect x="-48" y="-82" width="96" height="42" rx="6" fill="#221d19"/>
+     <text x="0" y="-50" text-anchor="middle" font-family="Inter" font-weight="800" font-size="28" fill="#D9772B">$0.00</text>
+     <rect x="-14" y="-30" width="28" height="22" fill="#3a332d"/>
+     <rect x="-110" y="-10" width="220" height="130" rx="18" fill="#E3DCD2" style="filter:drop-shadow(0 12px 22px rgba(70,50,30,.16))"/>
+     <g fill="#C9BFB2"><rect x="-84" y="12" width="36" height="22" rx="5"/><rect x="-38" y="12" width="36" height="22" rx="5"/><rect x="8" y="12" width="36" height="22" rx="5"/><rect x="-84" y="44" width="36" height="22" rx="5"/><rect x="-38" y="44" width="36" height="22" rx="5"/><rect x="8" y="44" width="36" height="22" rx="5"/></g>
+     <rect x="56" y="12" width="30" height="54" rx="6" fill="#3a332d"/>
+     <g id="drawer"><rect x="-104" y="104" width="208" height="56" rx="8" fill="#CFC6BA"/><rect x="-90" y="110" width="180" height="40" rx="5" fill="#8f8478"/><rect x="-16" y="146" width="32" height="6" rx="3" fill="#a39b92"/></g>
+   </g>
+   <g id="phone"><ellipse cx="0" cy="168" rx="90" ry="11" fill="rgba(60,40,25,.15)"/>
+     <rect x="-86" y="-150" width="172" height="306" rx="28" fill="#2b2622" style="filter:drop-shadow(0 12px 22px rgba(70,50,30,.18))"/>
+     <rect x="-74" y="-136" width="148" height="278" rx="18" fill="#EFE9E1"/>
+     <rect x="-62" y="-118" width="124" height="150" rx="10" fill="#D8CFC4"/><path d="M-14 -66 L18 -44 L-14 -22 Z" fill="#FBF8F4"/>
+     <rect x="-62" y="46" width="90" height="10" rx="5" fill="#CFC6BA"/><rect x="-62" y="64" width="60" height="10" rx="5" fill="#CFC6BA"/>
+     <g transform="translate(-30 108)"><path d="M-20 0 Q0 -16 20 0 Q0 16 -20 0 Z" fill="none" stroke="#3a332d" stroke-width="3.5"/><circle r="6" fill="#3a332d"/></g>
+     <text id="viewN" x="18" y="120" font-family="Inter" font-weight="800" font-size="34" fill="#D9772B">0</text>
+   </g>
+   <g id="wallet"><ellipse cx="0" cy="168" rx="110" ry="12" fill="rgba(60,40,25,.15)"/>
+     <rect x="-104" y="0" width="208" height="140" rx="20" fill="#5a4a3c" style="filter:drop-shadow(0 12px 22px rgba(70,50,30,.18))"/>
+     <rect x="-92" y="12" width="184" height="116" rx="14" fill="#3a2f27"/>
+     <g id="wflap"><rect x="-104" y="0" width="208" height="70" rx="20" fill="#6b5847"/><circle cx="70" cy="44" r="9" fill="#a39b92"/></g>
+     <g id="moth"><path d="M0 0 C-22 -26 -40 -6 -26 8 C-36 18 -16 26 0 6 C16 26 36 18 26 8 C40 -6 22 -26 0 0 Z" fill="#7a7068"/><path d="M0 -6 L0 12" stroke="#3a332d" stroke-width="4" stroke-linecap="round"/></g>
+   </g>
+  </svg>
+  <div class="klab cap" id="l2a" style="left:220px;top:972px">SALES.</div>
+  <div class="klab cap" id="l2b" style="left:540px;top:972px">VIEWS.</div>
+  <div class="klab cap" id="l2c" style="left:860px;top:972px">MONEY.</div>
+ </div>
+
+ <!-- ===== S3: the gavel, then the ticket machine ===== -->
+ <div class="scene" id="s3">
+  <svg class="full">
+   <line x1="70" y1="1002" x2="1010" y2="1002" stroke="#b9afa3" stroke-width="3" stroke-linecap="round"/>
+   <g id="judge">
+     <ellipse cx="620" cy="1004" rx="160" ry="14" fill="rgba(60,40,25,.16)"/>
+     <rect x="490" y="950" width="260" height="52" rx="14" fill="#6b5847"/><rect x="510" y="934" width="220" height="24" rx="10" fill="#7d6956"/>
+     <g id="gavel"><rect x="610" y="700" width="16" height="230" rx="8" fill="#5a4a3c" transform="rotate(0)"/></g>
+   </g>
+   <g id="printer"><ellipse cx="0" cy="104" rx="200" ry="14" fill="rgba(60,40,25,.16)"/>
+     <g id="ticket"><rect x="-110" y="0" width="220" height="250" fill="#FBF8F4" style="filter:drop-shadow(0 8px 16px rgba(70,50,30,.14))"/>
+       <text x="0" y="46" text-anchor="middle" font-family="Inter" font-weight="700" font-size="19" letter-spacing="5" fill="#7a7068">ENTRY FEE</text>
+       <line x1="-80" y1="68" x2="80" y2="68" stroke="#D8CFC4" stroke-width="3" stroke-dasharray="8 6"/>
+       <text x="0" y="128" text-anchor="middle" font-family="Playfair" font-style="italic" font-size="52" fill="#221d19">Year 1</text>
+       <line x1="-80" y1="160" x2="80" y2="160" stroke="#D8CFC4" stroke-width="3" stroke-dasharray="8 6"/></g>
+     <rect x="-170" y="-8" width="340" height="104" rx="22" fill="#3a332d"/><rect x="-130" y="-4" width="260" height="10" rx="5" fill="#15110f"/>
+     <circle cx="120" cy="50" r="12" fill="#D9772B"/><rect x="-130" y="38" width="120" height="22" rx="6" fill="#4a423c"/></g>
+   <g id="f3"></g>
+  </svg>
+ </div>
+
+ <!-- ===== S4: the receipt of things nobody can see ===== -->
+ <div class="scene" id="s4">
+  <div class="rc" id="rc4" style="left:280px;width:520px;top:1030px;height:0">
+   <div class="in" id="rc4in">
+    <div class="klab" style="position:absolute;left:0;right:0;top:34px;text-align:center">ENTRY FEE · YEAR 1</div>
+    <div class="rsep" style="top:82px"></div>
+    <div class="rrow" id="ri0" style="top:120px"><span>LEARNING TO SELL</span><span class="dots"></span><span class="n">340 h</span></div>
+    <div class="rrow" id="ri1" style="top:186px"><span>MAKING IT BETTER</span><span class="dots"></span><span class="n">410 h</span></div>
+    <div class="rrow" id="ri2" style="top:252px"><span>KEEPING GOING</span><span class="dots"></span><span class="n">345 h</span></div>
+    <div class="rsep" style="top:316px"></div>
+    <div class="rrow" style="top:346px;font-size:24px;color:var(--ink)"><span>TOTAL</span><span class="dots" style="border:0"></span><span class="n" style="font-size:44px">1,095 h</span></div>
+    <div class="klab" style="position:absolute;left:0;right:0;top:430px;text-align:center;font-size:14px;letter-spacing:.22em">EXAMPLE: 3 H A DAY × 365 DAYS</div>
+   </div>
+  </div>
+  <svg class="full"><ellipse cx="540" cy="1104" rx="330" ry="14" fill="rgba(60,40,25,.16)"/>
+   <rect x="220" y="1020" width="640" height="78" rx="22" fill="#3a332d"/><rect x="262" y="1024" width="556" height="12" rx="6" fill="#15110f"/>
+   <circle cx="810" cy="1066" r="11" fill="#D9772B"/><g id="f4"></g></svg>
+  <div class="icon" id="eye4" style="left:940px;top:520px"><div class="c"><svg viewBox="0 0 64 64" fill="none" stroke="#221d19" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 32 Q32 8 58 32 Q32 56 6 32 Z"/><circle cx="32" cy="32" r="8"/><path d="M12 54 L52 10"/></svg></div><div class="t klab">UNSEEN.</div></div>
+ </div>
+
+ <!-- ===== S5: roots underground, then the plant shoots up ===== -->
+ <div class="scene" id="s5">
+  <svg class="full">
+   <rect x="-200" y="800" width="1480" height="700" fill="#D9CFC2"/>
+   <g fill="#CBBFB0" id="pebbles"></g>
+   <line x1="-200" y1="800" x2="1280" y2="800" stroke="#b9afa3" stroke-width="4"/>
+   <g id="roots" fill="none" stroke="#3a332d" stroke-linecap="round"></g>
+   <g id="speed5" stroke="#a39b92" stroke-width="5" stroke-linecap="round"></g>
+   <g id="plant"><path id="stem" stroke="#3a332d" stroke-width="9" fill="none" stroke-linecap="round"/><g id="leaves"></g></g>
+   <g id="f5"></g>
+   <g id="rootLead"><circle cx="640" cy="975" r="6" fill="#221d19"/><line x1="640" y1="975" x2="760" y2="1030" stroke="#221d19" stroke-width="2.5"/></g>
+  </svg>
+  <div class="klab a" id="rootLab" style="left:772px;top:1020px">WHAT YOU PAID.</div>
+ </div>
+
+ <!-- ===== S6: everyone paid the same fee ===== -->
+ <div class="scene" id="s6">
+  <svg class="full">
+   <g id="crowd"><line x1="70" y1="1002" x2="1010" y2="1002" stroke="#b9afa3" stroke-width="3" stroke-linecap="round"/>
+     <g id="cr0"></g><g id="cr1"></g><g id="cr2"></g><g id="cr3"></g><g id="cr4"></g><g id="tix"></g></g>
+   <g id="charts">
+     <g id="chA"><rect x="70" y="560" width="400" height="280" rx="22" fill="#FBF8F4" style="filter:drop-shadow(0 14px 26px rgba(70,50,30,.14))"/>
+       <line x1="100" y1="800" x2="440" y2="800" stroke="#E6DED3" stroke-width="3"/><path id="lineA" fill="none" stroke="#3a332d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+     <g id="chB"><rect x="610" y="560" width="400" height="280" rx="22" fill="#FBF8F4" style="filter:drop-shadow(0 14px 26px rgba(70,50,30,.14))"/>
+       <line x1="640" y1="800" x2="980" y2="800" stroke="#E6DED3" stroke-width="3"/><path id="lineB" fill="none" stroke="#3a332d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>
+     <g id="eq"><rect x="510" y="676" width="60" height="12" rx="6" fill="#221d19"/><rect x="510" y="708" width="60" height="12" rx="6" fill="#221d19"/></g>
+   </g>
+   <g id="stamp6"><rect x="-26" y="-150" width="52" height="96" rx="20" fill="#5a4a3c"/><rect x="-80" y="-62" width="160" height="30" rx="8" fill="#3a332d"/>
+     <rect x="-96" y="-32" width="192" height="60" rx="8" fill="#221d19"/>
+     <text x="0" y="12" text-anchor="middle" font-family="Inter" font-weight="800" font-size="30" letter-spacing="6" fill="#EDE5DA">FAILED</text></g>
+  </svg>
+  <div class="klab cap" id="labA" style="left:270px;top:866px">THEIR YEAR 1.</div>
+  <div class="klab cap" id="labB" style="left:810px;top:866px">YOUR YEAR 1.</div>
+ </div>
+
+ <!-- ===== S7: paid, the hardest part, turned back right before the payback ===== -->
+ <div class="scene" id="s7">
+  <svg class="full">
+   <path id="hill" fill="#DCD3C7"/><path id="trail" fill="none" stroke="#b9afa3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+   <g id="gate7"></g>
+   <g id="coins7"></g>
+   <g id="hardLead"><circle cx="470" cy="784" r="6" fill="#221d19"/><line x1="470" y1="784" x2="560" y2="860" stroke="#221d19" stroke-width="2.5"/></g>
+   <g id="payLead"><circle cx="880" cy="562" r="6" fill="#221d19"/><line x1="880" y1="562" x2="880" y2="640" stroke="#221d19" stroke-width="2.5"/></g>
+   <g id="f7"></g>
+  </svg>
+  <div class="klab cap" id="paidLab" style="left:210px;top:1036px">PAID.</div>
+  <div class="klab a" id="hardLab" style="left:572px;top:860px">HARDEST PART.</div>
+  <div class="klab cap" id="payLab" style="left:880px;top:650px">PAYBACK.</div>
+ </div>
+
+ <!-- ===== S8: no refund, pay again ===== -->
+ <div class="scene" id="s8">
+  <svg class="full">
+   <line x1="40" y1="1002" x2="1040" y2="1002" stroke="#b9afa3" stroke-width="3" stroke-linecap="round"/>
+   <g id="booth"><ellipse cx="290" cy="1004" rx="140" ry="12" fill="rgba(60,40,25,.15)"/>
+     <rect x="170" y="700" width="240" height="302" rx="18" fill="#E3DCD2" style="filter:drop-shadow(0 12px 22px rgba(70,50,30,.14))"/>
+     <rect x="160" y="680" width="260" height="48" rx="14" fill="#3a332d"/>
+     <text x="290" y="712" text-anchor="middle" font-family="Inter" font-weight="700" font-size="20" letter-spacing="6" fill="#EDE5DA">REFUNDS</text>
+     <rect x="200" y="760" width="180" height="120" rx="10" fill="#8f8478"/>
+     <clipPath id="winClip"><rect x="200" y="760" width="180" height="120" rx="10"/></clipPath>
+     <g clip-path="url(#winClip)"><g id="shutter"><rect x="200" y="640" width="180" height="120" fill="#5a4a3c"/>
+       <g stroke="#3a2f27" stroke-width="4"><line x1="200" y1="664" x2="380" y2="664"/><line x1="200" y1="688" x2="380" y2="688"/><line x1="200" y1="712" x2="380" y2="712"/><line x1="200" y1="736" x2="380" y2="736"/></g></g></g>
+     <rect x="190" y="884" width="200" height="16" rx="6" fill="#CFC6BA"/></g>
+   <g id="gate8"></g>
+   <g id="tick8"><rect x="-50" y="-34" width="100" height="68" rx="8" fill="#FBF8F4" style="filter:drop-shadow(0 8px 14px rgba(70,50,30,.18))"/>
+     <rect x="-50" y="-34" width="18" height="68" rx="4" fill="#D9772B"/><rect x="-20" y="-14" width="56" height="8" rx="4" fill="#CFC6BA"/><rect x="-20" y="4" width="40" height="8" rx="4" fill="#CFC6BA"/></g>
+   <g id="coin8"><circle r="22" fill="#D59A55"/><circle r="16" fill="none" stroke="#B9813F" stroke-width="3"/></g>
+   <g id="f8"></g>
+  </svg>
+  <div class="klab cap" id="gate8Lab" style="left:740px;top:1036px">SOMETHING NEW.</div>
+ </div>
+
+ <!-- ===== S9: already paid ===== -->
+ <div class="scene" id="s9">
+  <svg class="full">
+   <line x1="40" y1="1062" x2="1040" y2="1062" stroke="#b9afa3" stroke-width="3" stroke-linecap="round"/>
+   <g id="sign9"><rect x="-7" y="-330" width="14" height="330" rx="5" fill="#7a7068"/>
+     <g transform="translate(0 -330) rotate(45)"><rect x="-76" y="-76" width="152" height="152" rx="18" fill="#3a332d"/><rect x="-64" y="-64" width="128" height="128" rx="12" fill="none" stroke="#EDE5DA" stroke-width="4"/></g>
+     <text x="0" y="-318" text-anchor="middle" font-family="Inter" font-weight="800" font-size="34" letter-spacing="2" fill="#EDE5DA">QUIT?</text></g>
+   <g id="f9"></g>
+  </svg>
+  <div id="rc9w" class="a" style="left:330px;top:440px;width:430px;height:560px;transform-origin:215px 0">
+   <div class="rc" id="rc9f" style="left:0;top:0;width:430px;height:560px">
+    <div class="klab" style="position:absolute;left:0;right:0;top:34px;text-align:center">ENTRY FEE · YEAR 1</div>
+    <div class="rsep" style="top:82px"></div>
+    <div class="rrow" style="top:118px;font-size:18px"><span>LEARNING TO SELL</span><span class="dots"></span><span class="n" style="font-size:21px">340 h</span></div>
+    <div class="rrow" style="top:176px;font-size:18px"><span>MAKING IT BETTER</span><span class="dots"></span><span class="n" style="font-size:21px">410 h</span></div>
+    <div class="rrow" style="top:234px;font-size:18px"><span>KEEPING GOING</span><span class="dots"></span><span class="n" style="font-size:21px">345 h</span></div>
+    <div class="rsep" style="top:296px"></div>
+    <div class="rrow" style="top:326px;font-size:21px;color:var(--ink)"><span>TOTAL</span><span class="dots" style="border:0"></span><span class="n" style="font-size:40px">1,095 h</span></div>
+   </div>
+   <div class="rc" id="rc9b" style="left:0;top:0;width:430px;height:560px">
+    <div class="klab" style="position:absolute;left:0;right:0;top:34px;text-align:center">WHAT IT TAUGHT YOU</div>
+    <div class="rsep" style="top:82px"></div>
+    <div id="ck0" class="rrow" style="top:118px;font-size:19px"><span class="ckm">✓</span>&nbsp;&nbsp;HOW TO SELL</div>
+    <div id="ck1" class="rrow" style="top:176px;font-size:19px"><span class="ckm">✓</span>&nbsp;&nbsp;HOW TO MAKE IT BETTER</div>
+    <div id="ck2" class="rrow" style="top:234px;font-size:19px"><span class="ckm">✓</span>&nbsp;&nbsp;HOW TO KEEP GOING</div>
+    <div class="rsep" style="top:296px"></div>
+    <div id="stamp9" style="position:absolute;left:105px;top:360px;width:220px;height:110px;border:7px solid var(--ink);border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:56px;letter-spacing:.14em;color:var(--ink)">PAID</div>
+   </div>
+  </div>
+ </div>
+
+ <div id="vig"></div>
+ <div id="tops"></div>
+ <div id="bigs"></div>
+ <div id="bottom"><div id="blabel"></div><div id="bnum"></div></div>
+ <svg id="grain" width="1080" height="1350"><filter id="gf"><feTurbulence id="turb" type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gf)"/></svg>
+</div>
+<script src="words.js"></script>
+<script>
+const E = { lin: x => x, out: x => 1 - Math.pow(1 - x, 3), in: x => x * x * x,
+  io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  back: x => { const c1 = 1.6, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); } };
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, s, d, e = 'out') => E[e](clamp((t - s) / d));
+const lerp = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+function set(el, o, tf, blur) { el.style.opacity = o; if (tf !== undefined) el.style.transform = tf;
+  el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : 'none'; el.style.visibility = o < 0.002 ? 'hidden' : 'visible'; }
+function sa(el, o, tf) { el.setAttribute('opacity', o.toFixed(3)); if (tf !== undefined) el.setAttribute('transform', tf); el.style.visibility = o < 0.002 ? 'hidden' : 'visible'; }
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const W = window.WORDS, wt = i => W[i].s;
+const DUR = Math.ceil((W[W.length - 1].e + 1.3) * 10) / 10;
+const num = v => Math.round(v).toLocaleString('en-US');
+
+// ---------- text ----------
+function L(i0, i1, fix = {}) { const ws = []; for (let i = i0; i <= i1; i++) { const w = i in fix ? fix[i] : W[i].w; if (w) ws.push([w, wt(i)]); } return [wt(i0), ws]; }
+const TOPS = [ L(0, 3), L(5, 12), L(16, 18), L(20, 24), L(26, 28), L(32, 35), L(39, 44), L(47, 54), L(57, 59),
+  L(62, 65), L(69, 71), L(73, 76), L(78, 83), L(85, 90), L(92, 96), L(98, 103), L(105, 106), L(109, 114), L(116, 122),
+  L(124, 128), L(130, 131), L(136, 139), L(142, 147), L(151, 155), L(157, 157), L(160, 164), L(168, 173), L(175, 179),
+  L(181, 183), L(186, 190), L(192, 200) ];
+const B = (i, text, cls = '') => ({ t: wt(i), text, cls });
+const BIGS = [ B(4, 'new.'), B(13, "if it's working."), B(19, 'slow.'), B(25, 'answer.'), B(29, 'nobody wants it.'), B(36, 'not good enough.'),
+  B(45, 'wrong thing.'), B(55, 'judge you.'), B(60, 'charge you.'), B(66, 'nobody can see.'), B(72, 'sell.'), B(77, 'better.'), B(84, 'watching.'),
+  B(91, 'results.'), B(97, 'speed.'), B(104, 'paid.'), B(107, 'same fee.'), B(115, 'yours.'), B(123, 'verdict.'), B(129, 'notices.'),
+  B(132, 'quit right after paying.'), B(140, 'hardest part.'), B(148, 'paying them back.'), B(156, 'new.'), B(158, 'no refund.'),
+  B(165, 'all over again.'), B(174, 'bad.'), B(180, 'sign.'), B(184, 'taught you.'), B(191, 'paid.'), B(201, 'walk away.') ];
+BIGS.forEach((b, i) => { const nb = BIGS[i + 1] ? BIGS[i + 1].t : 999; const nt = (TOPS.find(l => l[0] > b.t + 0.05) || [999])[0]; b.end = i === BIGS.length - 1 ? 999 : Math.min(nb, nt); });
+TOPS.forEach((l, i) => { const d = document.createElement('div'); d.className = 'topline'; d.id = 'top' + i;
+  l[1].forEach(w => { const s = document.createElement('span'); s.textContent = w[0]; d.appendChild(s); }); $('tops').appendChild(d); });
+BIGS.forEach((b, i) => { const d = document.createElement('div'); d.className = 'big'; d.id = 'big' + i;
+  const s = document.createElement('span'); s.className = 'inner ' + b.cls; s.textContent = b.text; d.appendChild(s); $('bigs').appendChild(d); });
+function fitText() {
+  document.querySelectorAll('.big .inner').forEach(n => { const w = n.getBoundingClientRect().width; if (w > 950) n.parentElement.style.fontSize = Math.floor(178 * 950 / w) + 'px'; });
+  document.querySelectorAll('.topline').forEach(n => { const w = [...n.children].reduce((a, s) => a + s.getBoundingClientRect().width + 11, 0); if (w > 1000) n.style.fontSize = Math.floor(46 * 1000 / w) + 'px'; }); }
+
+// ---------- figure ----------
+function figSVG(id) { return `<g id="${id}g">
+  <g id="${id}lL"><path d="M-8 -92 L-11 -4" stroke="#2a2420" stroke-width="16" stroke-linecap="round"/></g>
+  <g id="${id}lR"><path d="M8 -92 L11 -4" stroke="#2a2420" stroke-width="16" stroke-linecap="round"/></g>
+  <g id="${id}aL"><path d="M-21 -164 L-31 -102" stroke="#2a2420" stroke-width="13" stroke-linecap="round"/></g>
+  <rect x="-28" y="-182" width="56" height="102" rx="28" fill="#3a332d"/>
+  <g id="${id}aR"><path d="M21 -164 L31 -102" stroke="#221d19" stroke-width="13" stroke-linecap="round"/></g>
+  <circle cx="0" cy="-214" r="28" fill="#3a332d"/></g>`; }
+function pose(id, o) { const { x, y, s = 1, dir = 1, ph = null, aL = 0, aR = 0, lean = 0, sq = 1, op = 1 } = o;
+  const sw = ph === null ? 0 : Math.sin(ph) * 20, bob = ph === null ? 0 : -Math.abs(Math.sin(ph)) * 5;
+  const g = $(id + 'g'); g.setAttribute('transform', `translate(${x.toFixed(1)} ${(y + bob).toFixed(1)}) scale(${dir * s} ${s * sq}) rotate(${lean})`); g.setAttribute('opacity', op);
+  $(id + 'lL').setAttribute('transform', `rotate(${sw.toFixed(1)} -8 -92)`); $(id + 'lR').setAttribute('transform', `rotate(${(-sw).toFixed(1)} 8 -92)`);
+  $(id + 'aL').setAttribute('transform', `rotate(${(-sw * .8 + aL).toFixed(1)} -21 -164)`); $(id + 'aR').setAttribute('transform', `rotate(${(sw * .8 + aR).toFixed(1)} 21 -164)`); }
+function hand(x, y, s, dir, ang) { const r = ang * Math.PI / 180, vx = 10, vy = 62; const rx = vx * Math.cos(r) - vy * Math.sin(r), ry = vx * Math.sin(r) + vy * Math.cos(r);
+  return [x + dir * s * (21 + rx), y + s * (-164 + ry)]; }
+['f1', 'f3', 'f4', 'f5', 'f7', 'f8', 'f9', 'cr0', 'cr1', 'cr2', 'cr3', 'cr4'].forEach(id => $(id).innerHTML = figSVG(id));
+// walk along keyframes [[t, x], ...] -> x and whether moving
+function walkX(t, K) { if (t <= K[0][0]) return { x: K[0][1], mv: false }; for (let k = 1; k < K.length; k++) if (t < K[k][0]) { const p = (t - K[k - 1][0]) / (K[k][0] - K[k - 1][0]);
+  return { x: lerp(K[k - 1][1], K[k][1], p), mv: K[k][1] !== K[k - 1][1] }; } return { x: K[K.length - 1][1], mv: false }; }
+
+// ---------- builders ----------
+{ let d = ''; for (let i = 0; i < 6; i++) d += `<path id="dr${i}" d="M0 -9 Q6 0 0 6 Q-6 0 0 -9 Z" fill="#8fa9b8"/>`; $('drops').innerHTML = d; }
+{ let p = ''; for (let i = 0; i < 40; i++) p += `<ellipse cx="${(rnd(i) * 1300 - 110).toFixed(0)}" cy="${(830 + rnd(i + 50) * 300).toFixed(0)}" rx="${(4 + rnd(i + 9) * 8).toFixed(0)}" ry="${(3 + rnd(i + 3) * 4).toFixed(0)}"/>`; $('pebbles').innerHTML = p; }
+const ROOTS = [ ['M540 806 C540 860 520 900 500 960 C485 1010 470 1050 440 1090', 7], ['M540 806 C545 870 570 920 600 980 C620 1020 640 1050 660 1090', 7],
+  ['M520 880 C480 900 430 920 380 960', 4.5], ['M560 900 C610 920 660 940 700 990', 4.5], ['M500 960 C460 990 420 1000 360 1040', 3.5],
+  ['M600 980 C640 975 690 985 740 1020', 3.5], ['M540 806 C536 900 546 1000 540 1100', 5], ['M470 1030 C450 1060 420 1080 390 1100', 3], ['M640 1040 C670 1060 700 1080 730 1100', 3] ];
+$('roots').innerHTML = ROOTS.map((r, i) => `<path id="rt${i}" d="${r[0]}" stroke-width="${r[1]}"/>`).join('');
+$('speed5').innerHTML = [0, 1, 2, 3, 4, 5].map(i => `<line id="sp${i}" x1="0" y1="0" x2="0" y2="0"/>`).join('');
+$('leaves').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => `<path id="lf${i}" d="M0 0 C18 -22 52 -22 66 -6 C46 10 18 12 0 0 Z" fill="#3a332d"/>`).join('');
+const CH = Array.from({ length: 24 }, (_, i) => .16 + .07 * Math.sin(i * 1.9) * Math.cos(i * .7) + (i > 18 ? .02 * (i - 18) : 0));
+function chartPath(x0, y0, w, h, upto) { let d = ''; const n = CH.length - 1, k = Math.floor(upto * n);
+  for (let i = 0; i <= k; i++) d += (i ? 'L' : 'M') + (x0 + i / n * w).toFixed(1) + ',' + (y0 - CH[i] * h).toFixed(1);
+  const fr = upto * n - k; if (k < n && fr > 0) d += 'L' + (x0 + (k + fr) / n * w).toFixed(1) + ',' + (y0 - (CH[k] + (CH[k + 1] - CH[k]) * fr) * h).toFixed(1); return d || 'M0,0'; }
+// hill trail
+const TP = [[-40, 1010], [270, 1010], [640, 606], [780, 594], [1120, 520]];
+{ const d = TP.map((p, i) => (i ? 'L' : 'M') + p[0] + ',' + p[1]).join(' '); $('trail').setAttribute('d', d); $('hill').setAttribute('d', d + ' L1120,1400 L-40,1400 Z'); }
+function trailY(x) { for (let k = 1; k < TP.length; k++) if (x <= TP[k][0]) return lerp(TP[k - 1][1], TP[k][1], (x - TP[k - 1][0]) / (TP[k][0] - TP[k - 1][0])); return TP[TP.length - 1][1]; }
+function gateSVG(id) { return `<rect x="-58" y="-150" width="16" height="150" rx="6" fill="#3a332d"/><rect x="42" y="-150" width="16" height="150" rx="6" fill="#3a332d"/>
+  <rect x="-66" y="-166" width="132" height="22" rx="8" fill="#3a332d"/><rect x="38" y="-120" width="24" height="44" rx="6" fill="#5a4a3c"/><rect x="44" y="-112" width="12" height="4" rx="2" fill="#D9772B"/>
+  <g id="${id}bar"><rect x="-42" y="-78" width="84" height="12" rx="6" fill="#7a7068"/></g>`; }
+$('gate7').innerHTML = gateSVG('g7'); $('gate8').innerHTML = gateSVG('g8');
+$('coins7').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(i => `<g id="c7${i}"><circle r="20" fill="#D59A55"/><circle r="14" fill="none" stroke="#B9813F" stroke-width="3"/></g>`).join('');
+$('tix').innerHTML = [0, 1, 2, 3, 4].map(i => `<g id="tk${i}"><rect x="-30" y="-20" width="60" height="40" rx="6" fill="#FBF8F4" stroke="#E2D9CE" stroke-width="2"/><rect id="tks${i}" x="-30" y="-20" width="12" height="40" rx="3" fill="#D9772B"/></g>`).join('');
+
+// ---------- scenes + camera moves ----------
+const TR = [ { t: 7.3, d: .7, type: 'panL' }, { t: 15.15, d: .8, type: 'zoom', fx: 540, fy: 760 }, { t: 20.15, d: .8, type: 'zoom', fx: 540, fy: 780 },
+  { t: 27.75, d: .7, type: 'panU' }, { t: 32.55, d: .7, type: 'panL' }, { t: 41.25, d: .8, type: 'zoomOut' }, { t: 50.7, d: .7, type: 'panL' }, { t: 56.55, d: .8, type: 'zoomOut' } ];
+const SCN = ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8', 's9'];
+function sceneState(i, t) {
+  const start = i ? TR[i - 1].t : -0.6, end = i < TR.length ? TR[i].t : DUR;
+  if (i && t < TR[i - 1].t) return null; if (i < TR.length && t > TR[i].t + TR[i].d) return null;
+  let s = 1 + .035 * clamp((t - start) / (end - start)), tx = 0, ty = 0, o = 1, blur = 0, ox = 540, oy = 760;
+  if (i) { const T = TR[i - 1], p = prog(t, T.t, T.d, 'io');
+    if (p < 1) { if (T.type === 'zoom') { s *= .7 + .3 * p; o = clamp((p - .35) / .5); blur = (1 - p) * 10; }
+      if (T.type === 'panL') { tx = 1080 * (1 - p); blur = Math.sin(p * Math.PI) * 9; }
+      if (T.type === 'panU') { ty = 1350 * (1 - p); blur = Math.sin(p * Math.PI) * 9; }
+      if (T.type === 'zoomOut') { s *= 1.35 - .35 * p; o = clamp((p - .2) / .6); blur = (1 - p) * 10; } } }
+  if (i < TR.length && t > TR[i].t) { const T = TR[i], p = prog(t, T.t, T.d, 'io');
+    if (T.type === 'zoom') { s *= 1 + 2.6 * p * p; ox = T.fx; oy = T.fy; o = 1 - clamp((p - .3) / .5); blur = p * 14; }
+    if (T.type === 'panL') { tx = -1080 * p; blur = Math.sin(p * Math.PI) * 9; }
+    if (T.type === 'panU') { ty = -1350 * p; blur = Math.sin(p * Math.PI) * 9; }
+    if (T.type === 'zoomOut') { s *= 1 - .4 * p; o = 1 - clamp(p / .7); blur = p * 8; } }
+  return { s, tx, ty, o, blur, ox, oy };
+}
+const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+// ---------- render ----------
+function seek(t) {
+  $('turb').setAttribute('seed', String(1 + Math.floor(t * 24) % 50));
+  SCN.forEach((id, i) => { const el = $(id), st = sceneState(i, t);
+    if (!st || st.o < 0.002) { el.style.display = 'none'; return; }
+    el.style.display = 'block'; el.style.transformOrigin = `${st.ox}px ${st.oy}px`;
+    el.style.opacity = st.o; el.style.transform = `translate(${st.tx.toFixed(1)}px, ${st.ty.toFixed(1)}px) scale(${st.s.toFixed(4)})`;
+    el.style.filter = st.blur > 0.05 ? `blur(${st.blur.toFixed(2)}px)` : 'none'; });
+
+  // text
+  TOPS.forEach((l, i) => { const el = $('top' + i), nxt = TOPS[i + 1] ? TOPS[i + 1][0] : 999;
+    const outP = prog(t, nxt - 0.02, 0.22); const vis = t >= l[0] - 0.08 && outP < 1; el.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+    el.style.opacity = 1 - outP; el.style.filter = outP > 0 ? `blur(${(outP * 10).toFixed(1)}px)` : 'none'; el.style.transform = `translateY(${(-outP * 12).toFixed(1)}px)`;
+    [...el.children].forEach((s, k) => { const p = prog(t, l[1][k][1] - 0.06, 0.3);
+      s.style.opacity = p; s.style.filter = p < 1 ? `blur(${((1 - p) * 12).toFixed(1)}px)` : 'none'; s.style.transform = `translateY(${((1 - p) * 10).toFixed(1)}px)`; }); });
+  BIGS.forEach((b, i) => { const el = $('big' + i), s = el.firstChild; const outP = prog(t, b.end - 0.02, 0.2);
+    const vis = t >= b.t - 0.08 && outP < 1; el.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+    el.style.opacity = 1 - outP; el.style.filter = outP > 0 ? `blur(${(outP * 18).toFixed(1)}px)` : 'none';
+    const p = prog(t, b.t - 0.08, 0.34); s.style.opacity = p; s.style.filter = p < 1 ? `blur(${((1 - p) * 22).toFixed(1)}px)` : 'none';
+    s.style.transform = `translateY(${((1 - p) * 18).toFixed(1)}px) scale(${(1.06 - .06 * p).toFixed(3)})`; });
+
+  // ===== S1 =====
+  if (t < 8.2) {
+    const droop = prog(t, wt(25) - 0.1, 0.5, 'io');
+    const fx = 770, fy = 1000, ang = -66 + Math.sin(t * 2.4) * 4 + 40 * droop;
+    pose('f1', { x: fx, y: fy, dir: -1, aR: ang, aL: -8 + Math.sin(t * 1.6) * 3, lean: -3 + 2 * droop, sq: 1 - .02 * Math.sin(t * 2.4) });
+    const [hx, hy] = hand(fx, fy, 1, -1, ang);
+    $('can').setAttribute('transform', `translate(${hx.toFixed(1)} ${hy.toFixed(1)}) scale(-1 1) rotate(${(18 - 30 * droop).toFixed(1)})`);
+    const pour = 1 - droop, sp = [hx - 78 * Math.cos((18 - 30 * droop) * Math.PI / 180), hy - 30];
+    for (let i = 0; i < 6; i++) { const ph = ((t * 1.6 + i / 6) % 1), x = lerp(sp[0], 515 + (i % 3) * 10, ph), y = lerp(sp[1], 848, ph * ph);
+      sa($('dr' + i), Math.sin(ph * Math.PI) * pour, `translate(${x.toFixed(1)} ${y.toFixed(1)})`); }
+    // calendar flips a month at a time (from frame 1), reaching DEC by "answer"
+    const mf = clamp(t / (wt(25) - 0.2)) * 11, m = Math.floor(mf), fp = mf - m;
+    $('calTxt').textContent = MON[Math.min(11, fp > .5 && m < 11 ? m + 1 : m)];
+    $('calPage').setAttribute('transform', `translate(0 ${(m < 11 ? Math.sin(fp * Math.PI) * -14 : 0).toFixed(1)}) `); $('calPage').setAttribute('opacity', m < 11 ? (1 - .7 * Math.sin(fp * Math.PI)).toFixed(2) : 1);
+    $('cal').setAttribute('transform', `translate(0 ${(Math.sin(t * 1.3) * 4).toFixed(1)})`);
+    $('seed').setAttribute('transform', `rotate(${(Math.sin(t * 3) * 6).toFixed(1)} 500 850)`);
+    const sn = prog(t, wt(18) - 0.3, 0.5); sa($('snail'), sn, `translate(${(lerp(260, 340, clamp((t - wt(18) + 0.3) / 3))).toFixed(1)} 1000) scale(${(.6 + .4 * sn).toFixed(3)})`);
+    const bb = prog(t, wt(25) - 0.05, 0.45, 'back'); sa($('bub1'), clamp(bb * 2), `translate(830 640) scale(${bb.toFixed(3)}) translate(-830 -640)`);
+    [['bubX1', 0], ['bubX2', .12]].forEach(([id, d]) => { const p = prog(t, wt(25) + .2 + d, .2); $(id).setAttribute('stroke-dasharray', 70); $(id).setAttribute('stroke-dashoffset', (70 * (1 - p)).toFixed(1)); });
+    const pl = prog(t, wt(8) - 0.1, 0.35); set($('potLab'), pl, `translateY(${((1 - pl) * 8).toFixed(1)}px)`, (1 - pl) * 6);
+  }
+
+  // ===== S2 =====
+  if (t > 7.2 && t < 16.1) {
+    const OB = [['reg', 220, wt(27)], ['phone', 540, wt(33)], ['wallet', 860, wt(40)]], tip = prog(t, wt(45) - 0.1, 0.6, 'back');
+    OB.forEach(([id, x, st], k) => { const p = prog(t, st - 0.25, 0.5, 'back');
+      const y = 760 + (1 - clamp(p)) * -70 + Math.sin(t * 1.4 + k) * 5 + tip * 24, rot = tip * [-7, 5, -5][k];
+      sa($(id), clamp(p * 2) * (1 - .45 * tip), `translate(${x} ${y.toFixed(1)}) rotate(${rot.toFixed(2)}) scale(${(.9 + .1 * clamp(p)).toFixed(3)})`);
+      const lb = prog(t, st + 0.1, 0.35); set($(['l2a', 'l2b', 'l2c'][k]), lb * (1 - .45 * tip), `translateY(${((1 - lb) * 8).toFixed(1)}px)`, (1 - lb) * 6); });
+    const dw = prog(t, wt(28), 0.35, 'back'); $('drawer').setAttribute('transform', `translate(0 ${(dw * 34).toFixed(1)})`);
+    $('viewN').setAttribute('transform', `translate(0 ${(Math.sin(t * 9) * 1.5 * prog(t, wt(33), .3)).toFixed(1)})`);
+    const wo = prog(t, wt(41), 0.4, 'back'); $('wflap').setAttribute('transform', `translate(0 ${(-wo * 40).toFixed(1)}) scale(1 ${(1 - .5 * clamp(wo)).toFixed(3)})`);
+    const mt = clamp((t - wt(41) - 0.1) / 2.2), my = 60 - mt * 330, mx = Math.sin(mt * 9) * 40 + mt * 30, flap = .4 + .6 * Math.abs(Math.sin(t * 22));
+    sa($('moth'), t > wt(41) + 0.1 ? 1 - prog(t, wt(41) + 1.9, 0.4) : 0, `translate(${mx.toFixed(1)} ${my.toFixed(1)}) scale(${flap.toFixed(3)} 1)`);
+  }
+
+  // ===== S3 =====
+  if (t > 15.0 && t < 21.1) {
+    const raise = prog(t, 15.6, 1.4, 'io'), strike = prog(t, wt(55) - 0.12, 0.12, 'in'), rebound = prog(t, wt(55), 0.5);
+    const ga = -42 * raise + 42 * strike - 10 * Math.sin(rebound * Math.PI) * (strike >= 1 ? 1 : 0);
+    const out = prog(t, wt(57) - 0.1, 0.5, 'in');
+    $('gavel').innerHTML = `<g transform="rotate(${ga.toFixed(2)} 900 760)"><rect x="560" y="752" width="340" height="16" rx="8" fill="#5a4a3c"/>
+      <rect x="520" y="700" width="80" height="120" rx="16" fill="#3a2f27"/><rect x="514" y="716" width="92" height="16" rx="6" fill="#6b5847"/><rect x="514" y="788" width="92" height="16" rx="6" fill="#6b5847"/></g>`;
+    sa($('judge'), 1 - out, `translate(${(out * 700).toFixed(1)} ${(-out * 60).toFixed(1)}) rotate(${(out * 12).toFixed(1)} 620 900)`);
+    const pin = prog(t, wt(57) + 0.05, 0.55, 'back'), tk = prog(t, wt(60) - 0.1, 0.8, 'out');
+    sa($('printer'), clamp(pin * 2), `translate(${lerp(-300, 640, pin).toFixed(1)} ${(900 + Math.sin(t * 1.4) * 3).toFixed(1)})`);
+    $('ticket').setAttribute('transform', `translate(0 ${(-tk * 230 + Math.sin(t * 2) * 2 * tk).toFixed(1)})`); $('ticket').setAttribute('opacity', tk > 0 ? 1 : 0);
+    const flinch = prog(t, wt(55), 0.12) * (1 - prog(t, wt(55) + 0.2, 0.5));
+    const reach = prog(t, wt(60) + 0.2, 0.5, 'back');
+    pose('f3', { x: 230, y: 1000, dir: 1, sq: 1 - .08 * flinch, lean: -6 * flinch, aL: 20 * flinch + Math.sin(t * 1.6) * 3, aR: -55 * reach + 20 * flinch });
+  }
+
+  // ===== S4 =====
+  if (t > 20.0 && t < 28.6) {
+    const H = [[20.3, 0], [20.9, 100], [wt(72) - 0.3, 104], [wt(72) + 0.05, 160], [wt(72) + 0.25, 166], [wt(77) - 0.3, 170], [wt(77) + 0.05, 228], [wt(77) + 0.25, 232], [wt(84) - 0.3, 236], [wt(84) + 0.05, 296], [wt(84) + 0.45, 480]];
+    let h = 0; for (let k = 1; k < H.length; k++) if (t >= H[k - 1][0]) h = lerp(H[k - 1][1], H[k][1], prog(t, H[k - 1][0], H[k][0] - H[k - 1][0], 'io'));
+    const sway = Math.sin(t * 1.5) * .6;
+    const rc = $('rc4'); rc.style.top = (1030 - h).toFixed(1) + 'px'; rc.style.height = h.toFixed(1) + 'px'; rc.style.transformOrigin = '50% 100%'; rc.style.transform = `rotate(${sway.toFixed(2)}deg)`;
+    const ey = prog(t, wt(66) - 0.1, 0.45, 'back') * (1 - prog(t, wt(69) + 0.4, 0.4)); set($('eye4'), clamp(ey * 2), `scale(${(.6 + .4 * ey).toFixed(3)})`, 0);
+    const look = Math.sin(t * 1.2) * 3, rd = prog(t, wt(84) + 0.2, 0.5, 'back');
+    pose('f4', { x: 150, y: 1100, dir: 1, s: .92, aR: -30 - 40 * rd + look, aL: 6 + look, lean: 4 * Math.sin(t * .8) });
+  }
+
+  // ===== S5 =====
+  if (t > 27.6 && t < 33.4) {
+    for (let i = 0; i < ROOTS.length; i++) { const el = $('rt' + i), L0 = 360, p = prog(t, 27.95 + i * 0.22, 1.3, 'io'); el.setAttribute('stroke-dasharray', L0); el.setAttribute('stroke-dashoffset', (L0 * (1 - p)).toFixed(1)); }
+    const gr = prog(t, wt(95) - 0.05, 0.75, 'out'), top = lerp(770, 450, gr), shake = prog(t, wt(97), .1) * (1 - prog(t, wt(97) + .4, .4));
+    const wob = Math.sin(t * 2.2) * (6 - 4 * gr) + Math.sin(t * 30) * 4 * shake;
+    $('stem').setAttribute('d', `M540 806 C540 ${(806 - (806 - top) * .4).toFixed(1)} ${(540 + wob * .6).toFixed(1)} ${(806 - (806 - top) * .7).toFixed(1)} ${(540 + wob).toFixed(1)} ${top.toFixed(1)}`);
+    for (let i = 0; i < 7; i++) { const fr = i === 0 ? 1 : (i / 7), ly = lerp(806, top, fr), on = i === 0 ? 1 : prog(t, wt(95) + i * 0.08, 0.35, 'back'), side = i % 2 ? -1 : 1;
+      const sc = (i === 0 ? .55 : .8 - i * .04) * on; sa($('lf' + i), clamp(on * 2), `translate(${(540 + wob * fr).toFixed(1)} ${ly.toFixed(1)}) scale(${(side * sc).toFixed(3)} ${sc.toFixed(3)}) rotate(-20)`); }
+    for (let i = 0; i < 6; i++) { const ph = ((t * 2.4 + i / 6) % 1), on = prog(t, wt(97) - 0.15, .3) * (1 - prog(t, 32.4, .2)), side = i % 2 ? -1 : 1, y = 520 + i * 45;
+      const x = 540 + side * (60 + ph * 40); $('sp' + i).setAttribute('x1', x.toFixed(1)); $('sp' + i).setAttribute('x2', (x + side * 90 * (1 - ph)).toFixed(1));
+      $('sp' + i).setAttribute('y1', (y + ph * 120).toFixed(1)); $('sp' + i).setAttribute('y2', (y + ph * 120 + 40).toFixed(1)); $('sp' + i).setAttribute('opacity', (on * Math.sin(ph * Math.PI)).toFixed(2)); }
+    const lb = prog(t, wt(88), 0.35); $('rootLead').setAttribute('opacity', lb); set($('rootLab'), lb, undefined, (1 - lb) * 6);
+    const wow = prog(t, wt(95) + 0.1, 0.4, 'back');
+    pose('f5', { x: 850, y: 800, dir: -1, aR: -150 * wow + Math.sin(t * 2) * 3, aL: 150 * wow - Math.sin(t * 2) * 3, lean: 6 * wow - 3 + Math.sin(t) * 2 });
+  }
+
+  // ===== S6 =====
+  if (t > 32.4 && t < 42.2) {
+    const crOut = prog(t, wt(109) - 0.15, 0.5, 'io');
+    const XS = [150, 345, 540, 735, 930], SS = [.92, 1.02, .96, 1.06, .9];
+    for (let i = 0; i < 5; i++) { const hold = prog(t, wt(104) - 0.1 + i * 0.07, 0.4, 'back'), ang = -150 * hold + Math.sin(t * 1.5 + i) * 3, x = XS[i], y = 1000;
+      pose('cr' + i, { x, y, s: SS[i], dir: i < 2 ? 1 : -1, aR: ang, aL: Math.sin(t * 1.3 + i * 2) * 4, lean: Math.sin(t * 1.1 + i) * 2 });
+      const [hx, hy] = hand(x, y, SS[i], i < 2 ? 1 : -1, ang), fl = prog(t, wt(107) - 0.05, 0.2) * (1 - prog(t, wt(107) + 0.5, 0.5));
+      sa($('tk' + i), clamp(hold * 2), `translate(${hx.toFixed(1)} ${(hy - 26).toFixed(1)}) scale(${(clamp(hold) * (1 + .25 * fl)).toFixed(3)}) rotate(${(Math.sin(t * 2 + i) * 6).toFixed(1)})`);
+      $('tks' + i).setAttribute('width', (12 + 48 * fl).toFixed(1)); }
+    sa($('crowd'), 1 - crOut, `translate(0 ${(crOut * 120).toFixed(1)})`);
+    const cIn = prog(t, wt(109) + 0.05, 0.55, 'io');
+    sa($('charts'), cIn, `translate(0 ${((1 - cIn) * 60 + Math.sin(t * 1.3) * 3).toFixed(1)})`);
+    const lp = prog(t, wt(110), wt(114) - wt(110) + 0.2, 'io');
+    $('lineA').setAttribute('d', chartPath(100, 760, 340, 260, Math.max(.001, lp))); $('lineB').setAttribute('d', chartPath(640, 760, 340, 260, Math.max(.001, lp)));
+    const eq = prog(t, wt(113) - 0.05, 0.4, 'back'); sa($('eq'), clamp(eq * 2), `translate(540 698) scale(${eq.toFixed(3)}) translate(-540 -698)`);
+    const la = prog(t, wt(111), 0.35) * cIn; set($('labA'), la, undefined, (1 - la) * 6); const lbb = prog(t, wt(115) - 0.1, 0.35) * cIn; set($('labB'), lbb, undefined, (1 - lbb) * 6);
+    const sd = prog(t, wt(118) - 0.1, 0.6, 'io'), fly = prog(t, wt(123) - 0.02, 0.6, 'in');
+    sa($('stamp6'), clamp(sd * 3), `translate(${(810 + fly * 520).toFixed(1)} ${(lerp(380, 520, sd) - fly * 260 + Math.sin(t * 3) * 4 * (1 - fly)).toFixed(1)}) rotate(${(-8 + fly * 120).toFixed(1)})`);
+  }
+
+  // ===== S7 =====
+  if (t > 41.1 && t < 51.5) {
+    const K = [[41.2, 40], [43.6, 110], [wt(135), 110], [wt(137) - 0.1, 250], [wt(141) + 0.5, 600], [wt(143) - 0.05, 600], [50.7, 400], [52, 330]];
+    const { x, mv } = walkX(t, K), dir = t < wt(143) - 0.05 ? 1 : -1, y = trailY(x);
+    const pay = prog(t, wt(132), 0.3, 'back') * (1 - prog(t, wt(135) + 0.2, 0.3));
+    const steep = x > 270 && x < 640 && mv ? 10 * dir : 0;
+    pose('f7', { x, y, dir, s: .82, ph: mv ? t * 10 : null, aR: -70 * pay, lean: steep });
+    const open = prog(t, wt(135) - 0.1, 0.4, 'back');
+    $('gate7').setAttribute('transform', `translate(210 1010)`); $('g7bar').setAttribute('transform', `rotate(${(-80 * open).toFixed(1)} -42 -72)`);
+    const pl = prog(t, wt(135), 0.35); set($('paidLab'), pl, undefined, (1 - pl) * 6);
+    const hl = prog(t, wt(140), 0.35) * (1 - prog(t, wt(143), 0.3)); $('hardLead').setAttribute('opacity', hl); set($('hardLab'), hl, undefined, (1 - hl) * 6);
+    for (let i = 0; i < 7; i++) { const per = 1.2, st = wt(148) - 0.1 + i * per / 7, ph = t < st ? -1 : ((t - st) % per) / per;
+      const cx = 880 + (rnd(i) - .5) * 120 + Math.sin(ph * 3 + i) * 10, cy = 560 - ph * 200;
+      sa($('c7' + i), ph < 0 ? 0 : Math.sin(ph * Math.PI), `translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(1.4) scale(${(1 - .6 * Math.abs(Math.cos((t * 3 + i) % Math.PI))).toFixed(3)} 1)`); }
+    const pb = prog(t, wt(148) + 0.1, 0.35); $('payLead').setAttribute('opacity', pb); set($('payLab'), pb, undefined, (1 - pb) * 6);
+  }
+
+  // ===== S8 =====
+  if (t > 50.6 && t < 57.4) {
+    const K = [[50.9, -120], [wt(157) - 0.1, 470], [wt(160) - 0.2, 470], [wt(163) - 0.3, 600], [57.4, 600]];
+    const { x, mv } = walkX(t, K), lookBooth = t > wt(157) - 0.1 && t < wt(160) - 0.2;
+    const sh = prog(t, wt(158) - 0.05, 0.18, 'in'); $('shutter').setAttribute('transform', `translate(0 ${(sh * 120 - (sh >= 1 ? Math.sin((t - wt(158) - 0.13) * 30) * 6 * Math.exp(-(t - wt(158)) * 6) : 0)).toFixed(1)})`);
+    const shrug = prog(t, wt(159), 0.3, 'back') * (1 - prog(t, wt(160) - 0.4, 0.3));
+    const pay = prog(t, wt(163) - 0.1, 0.3, 'back');
+    pose('f8', { x, y: 1000, dir: lookBooth ? -1 : 1, ph: mv ? t * 10 : null, aR: -110 * shrug - 70 * pay * (1 - shrug), aL: 110 * shrug - 110 * shrug * 0 + (shrug ? 0 : 0) - 0, lean: 0 });
+    if (shrug > 0) $('f8aL').setAttribute('transform', `rotate(${(110 * shrug).toFixed(1)} -21 -164)`);
+    $('gate8').setAttribute('transform', 'translate(740 1002)');
+    const cn = prog(t, wt(163) + 0.1, 0.4, 'in'); sa($('coin8'), t > wt(163) && cn < 1 ? 1 : 0, `translate(${lerp(700, 790, cn).toFixed(1)} ${(lerp(850, 900, cn) - Math.sin(cn * Math.PI) * 40).toFixed(1)}) scale(${(1 - .5 * cn).toFixed(3)} 1)`);
+    const open = prog(t, wt(164) + 0.3, 0.4, 'back'); $('g8bar').setAttribute('transform', `rotate(${(-80 * open).toFixed(1)} -42 -72)`);
+    const tk = prog(t, wt(165) - 0.1, 0.5, 'back'); sa($('tick8'), clamp(tk * 2), `translate(790 ${(lerp(860, 760, tk) + Math.sin(t * 2.2) * 4).toFixed(1)}) rotate(${(-8 + Math.sin(t * 1.7) * 3).toFixed(1)}) scale(${(.6 + .4 * tk).toFixed(3)})`);
+    const gl = prog(t, wt(155), 0.35); set($('gate8Lab'), gl, undefined, (1 - gl) * 6);
+  }
+
+  // ===== S9 =====
+  if (t > 56.4) {
+    const flip = prog(t, wt(181) - 0.1, 0.5, 'io'), sx = Math.cos(flip * Math.PI);
+    const w = $('rc9w'); w.style.transform = `rotate(${(Math.sin(t * 1.3) * 1.2).toFixed(2)}deg) scaleX(${Math.max(.002, Math.abs(sx)).toFixed(3)})`;
+    $('rc9f').style.visibility = sx >= 0 ? 'visible' : 'hidden'; $('rc9b').style.visibility = sx < 0 ? 'visible' : 'hidden';
+    for (let k = 0; k < 3; k++) { const p = prog(t, wt(183) + k * 0.2, 0.3, 'back'); const el = $('ck' + k); el.style.opacity = clamp(p * 2); el.style.transform = `translateX(${((1 - clamp(p)) * -14).toFixed(1)}px)`;
+      el.querySelector('.ckm').style.color = 'var(--orange)'; el.querySelector('.ckm').style.display = 'inline-block'; el.querySelector('.ckm').style.transform = `scale(${(.4 + .6 * p).toFixed(3)})`; }
+    const stp = prog(t, wt(191) - 0.12, 0.22, 'in'), st = $('stamp9');
+    st.style.opacity = stp > 0 ? clamp(stp * 3) : 0; st.style.transform = `rotate(-10deg) scale(${(1.8 - .8 * stp - (stp >= 1 ? Math.sin((t - wt(191) - .1) * 25) * .03 * Math.exp(-(t - wt(191)) * 6) : 0)).toFixed(3)})`;
+    const si = prog(t, wt(175) - 0.1, 0.45, 'back'), fall = prog(t, wt(180) + 0.15, 0.6, 'in');
+    sa($('sign9'), clamp(si * 2) * (1 - prog(t, wt(180) + 0.6, 0.3)), `translate(940 ${(1062 + (1 - clamp(si)) * 40).toFixed(1)}) rotate(${(fall * 80 + Math.sin(t * 2.5) * 2 * (1 - fall)).toFixed(1)})`);
+    const K = [[56, 190], [wt(196), 190], [wt(202) + 0.1, 70], [66.9, 70], [67.7, 180]];
+    const { x, mv } = walkX(t, K), dir = t < 66.75 && t >= wt(196) ? -1 : 1;
+    const point = prog(t, wt(181), 0.4, 'back') * (1 - prog(t, wt(186), 0.4));
+    pose('f9', { x, y: 1062, s: .95, dir, ph: mv ? t * 10 : null, aR: -70 * point + Math.sin(t * 1.6) * 3, aL: Math.sin(t * 1.4) * 3 });
+  }
+
+  // ===== bottom counter =====
+  const CNT = [
+    { s: -1, e: 7.25, label: 'MONTHS IN · YEAR 1', k: [[0, 0], [0, 11, wt(25) - 0.2, 'lin']], f: v => num(v + (v > 0 ? 1 : 1)) },
+    { s: 7.6, e: 10.0, label: 'SALES', k: [[0, 37], [wt(27) - 0.1, 0, .7]], f: num },
+    { s: 10.1, e: 12.5, label: 'VIEWS', k: [[0, 512], [wt(33) - 0.1, 0, .7]], f: num },
+    { s: 12.6, e: 15.1, label: 'MONEY', k: [[0, 480], [wt(40) - 0.1, 0, .7]], f: v => '$' + num(v) },
+    { s: wt(60) + 0.2, e: 27.7, label: 'HOURS YOU PAID', k: [[0, 0], [wt(72), 340], [wt(77), 750], [wt(84), 1095]], f: v => num(v) + '<small>h</small>' },
+    { s: wt(88) - 0.2, e: 32.5, label: 'RESULTS SO FAR', k: [[0, 9], [wt(88), 0, .5]], f: num },
+    { s: wt(104) - 0.3, e: 41.2, label: 'HOURS THEY PAID', k: [[0, 0], [wt(104), 1095, .8]], f: v => num(v) + '<small>h</small>' },
+    { s: 41.5, e: 50.65, label: 'HOURS THEY KEEP', k: [[0, 1095], [wt(143), 0, 1.4]], f: v => num(v) + '<small>h</small>' },
+    { s: 50.9, e: 56.5, label: 'PAID AGAIN', k: [[0, 0], [wt(161), 1095, 1.4]], f: v => num(v) + '<small>h</small>' },
+    { s: 57.0, e: 999, label: 'ALREADY PAID', k: [[0, 1095], [wt(196), 0, 1.4], [66.9, 1095, .8]], f: v => num(v) + '<small>h</small>' } ];
+  let shown = false;
+  for (const c of CNT) { if (t < c.s - 0.05 || t > c.e + 0.3) continue;
+    const o = c.s < 0 ? 1 - prog(t, c.e, 0.25) : prog(t, c.s, 0.3) * (1 - prog(t, c.e, 0.25));
+    let v = c.k[0][1], spd = 0;
+    for (let j = 1; j < c.k.length; j++) { const [kt, kv, kd = .6, ke = 'io'] = c.k[j]; if (t >= kt) { const p = prog(t, kt, (j === 1 && c.s < 0) ? kd - kt : kd, ke); v = lerp(c.k[j - 1][1], kv, p); spd = p > 0 && p < 1 ? Math.sin(p * Math.PI) : 0; } }
+    if (c.s < 0) { v = clamp(t / (wt(25) - 0.2)) * 11; spd = 0; }
+    $('blabel').textContent = c.label; $('bnum').innerHTML = c.f(v); $('bnum').style.filter = spd > .05 ? `blur(${(spd * 3).toFixed(1)}px)` : 'none';
+    set($('bottom'), o, undefined, (1 - o) * 8); shown = true; break; }
+  if (!shown) $('bottom').style.visibility = 'hidden';
+}
+(async () => { await document.fonts.ready; fitText(); seek(0); window.ready = true; })();
+window.seek = seek; window.DUR = DUR;
+</script>
+</body>
+</html>
