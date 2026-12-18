@@ -12,9 +12,29 @@ finished videos, including the Volvo video). Only the subject, props and scenes 
 `style-samples/` holds 4 approved-direction sample frames (paycheck torn apart, subscription phone,
 two compounding jars, inflation cart and receipt) and their `index.html`.
 
+## Current direction: money-mindset reframes (the person's choice, Dec 2026)
+
+The channel's main format is now **motivational money-mindset videos**: a calm, flowing monologue that takes one
+belief people hold about money, work or ambition, shows the hidden reason behind it, and flips it into a reframe
+that pushes the viewer to start or keep going. Store/bank-trick explainers are parked for later.
+The person's own reference script (the tone to match):
+
+> the best age to start getting rich is the age you are right now most people believe they're either too young or
+> too old but in reality both beliefs come from exactly the same habit of imagining a perfect age for starting that
+> is never their current age … the age someone is right now is the youngest they will ever be again which makes
+> today the earliest possible start that is still available to them
+
+Shape: **bold claim → the two common beliefs → they share one hidden root → why that root feels safe → the real
+trade-off (each side has an advantage) → the only true loss → a closing line that turns the claim into today.**
+Logic over statistics; any number used must still be true or framed as an example.
+
+**Scripts are always 10/10, final on the first delivery.** Never hand over a 7/10 draft, and never offer
+"I can do a better one" afterwards: when the person picks a topic or asks for a script, give the best, final
+version straight away, fitted to what they asked.
+
 ## The workflow (always in this order)
 
-1. **Ideas.** When asked, propose 5 topics and recommend one. Each topic needs a hook, a breakdown, a twist and a one-line payoff.
+1. **Ideas.** When asked, propose topics (5, or as many as the person asks for) and recommend one. Each topic needs a hook, a breakdown, a twist and a one-line payoff.
 2. **Script.** Write it in the structure below, with short lines and no target length. The person decides length.
    **The video is always exactly as long as the voiceover they send** (plus about 1 s of hold).
 3. **Voiceover.** The person makes it in **ElevenLabs** and sends the MP3. Do **not** clone, pitch-shift or
