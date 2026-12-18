@@ -119,6 +119,7 @@ into where the money goes; an ATM printing a receipt; a cursor clicking "subscri
 
 | Video | Folder | Hero object | Devices used |
 |---|---|---|---|
+| A bad first year is the entry fee (67 s, money-mindset) | `entry-fee/` | Receipt of unseen hours (1,095 h example) | Watering pot + flipping YEAR 1 calendar; empty register/phone/wallet with moth; gavel knocked away into ticket printer; push into receipt printing line items; underground roots then plant shoots up with speed lines; crowd raising the same ticket; twin "their/your year 1" charts + FAILED stamp flicked away; hill trail with gate, figure turning back before payback coins; refund shutter slam + second gate; QUIT? sign toppling, receipt flip to "what it taught you", PAID stamp; counter rolls down when the figure walks away and back up when it turns back |
 
 Add a row after every finished video.
 
